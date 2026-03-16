@@ -1,9 +1,25 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { useEffect } from 'react';
+import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function SplashScreen() {
+  const { session, loading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (loading) return;
+
+    if (session) {
+      router.replace('/(tabs)/prayer');
+    } else {
+      router.replace('/(auth)/welcome');
+    }
+  }, [session, loading]);
+
   return (
     <View style={styles.container}>
-      <Text>Splash Screen</Text>
+      <ActivityIndicator size="large" />
     </View>
   );
 }

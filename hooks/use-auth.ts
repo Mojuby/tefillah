@@ -1,0 +1,72 @@
+import { useState, useEffect } from 'react';
+import { Session, AuthError } from '@supabase/supabase-js';
+import { supabase } from '@/lib/supabase';
+
+interface AuthState {
+  session: Session | null;
+  loading: boolean;
+}
+
+interface SignUpParams {
+  email: string;
+  password: string;
+}
+
+interface SignInParams {
+  email: string;
+  password: string;
+}
+
+interface AuthActions {
+  signUp: (params: SignUpParams) => Promise<{ error: AuthError | null }>;
+  signIn: (params: SignInParams) => Promise<{ error: AuthError | null }>;
+  signOut: () => Promise<{ error: AuthError | null }>;
+  resetPassword: (email: string) => Promise<{ error: AuthError | null }>;
+}
+
+export function useAuth(): AuthState & AuthActions {
+  const [session, setSession] = useState<Session | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Hydrate session from AsyncStorage on mount.
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setLoading(false);
+    });
+
+    // Listen for auth state changes (login, logout, token refresh).
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setSession(session);
+        setLoading(false);
+      }
+    );
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const signUp = async ({ email, password }: SignUpParams) => {
+    const { error } = await supabase.auth.signUp({ email, password });
+    return { error };
+  };
+
+  const signIn = async ({ email, password }: SignInParams) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    return { error };
+  };
+
+  const signOut = async () => {
+    const { error } = await supabase.auth.signOut();
+    return { error };
+  };
+
+  const resetPassword = async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: 'tefillah://reset-password',
+    });
+    return { error };
+  };
+
+  return { session, loading, signUp, signIn, signOut, resetPassword };
+}
