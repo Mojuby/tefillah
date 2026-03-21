@@ -18,7 +18,7 @@ interface SignInParams {
 }
 
 interface AuthActions {
-  signUp: (params: SignUpParams) => Promise<{ error: AuthError | null }>;
+  signUp: (params: SignUpParams) => Promise<{ error: AuthError | null; userId: string | null }>;
   signIn: (params: SignInParams) => Promise<{ error: AuthError | null }>;
   signOut: () => Promise<{ error: AuthError | null }>;
   resetPassword: (email: string) => Promise<{ error: AuthError | null }>;
@@ -47,8 +47,8 @@ export function useAuth(): AuthState & AuthActions {
   }, []);
 
   const signUp = async ({ email, password }: SignUpParams) => {
-    const { error } = await supabase.auth.signUp({ email, password });
-    return { error };
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    return { error, userId: data?.user?.id ?? null };
   };
 
   const signIn = async ({ email, password }: SignInParams) => {

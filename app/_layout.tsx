@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { useAuth } from '@/hooks/use-auth';
 import { View, ActivityIndicator } from 'react-native';
+import ThemeProvider from '@/components/theme-provider';
 
 export default function RootLayout() {
   const { session, loading } = useAuth();
@@ -9,21 +10,18 @@ export default function RootLayout() {
   const router = useRouter();
 
   useEffect(() => {
-    if (loading) return;
+  if (loading) return;
 
-    const inAuthGroup = segments[0] === '(auth)';
-    const inTabsGroup = segments[0] === '(tabs)';
+  const publicRoutes = ['(auth)', 'index'];
+  const isPublic = publicRoutes.includes(segments[0]);
 
-    if (session && inAuthGroup) {
-      router.replace('/(tabs)/prayer');
-    } else if (!session && inTabsGroup) {
-      router.replace('/(auth)/welcome');
-    }
-  }, [session, loading, segments]);
+  if (!session && !isPublic) {
+    router.replace('/(auth)/welcome');
+  } else if (session && segments[0] === '(auth)') {
+    router.replace('/(tabs)/prayer');
+  }
+}, [session, loading, segments]);
 
-  // Don't render the navigation tree until session is resolved.
-  // This prevents Expo Router from mounting screens before we know
-  // where to send the user, which causes the blank screen.
   if (loading) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
@@ -33,9 +31,22 @@ export default function RootLayout() {
   }
 
   return (
+  <ThemeProvider>
     <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="index" />
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="circle/[id]" />
+      <Stack.Screen name="join/[token]" />
+      <Stack.Screen name="profile/edit" />
+      <Stack.Screen name="settings" />
+      <Stack.Screen name="settings/reminders" />
+      <Stack.Screen name="settings/reminders/new" />
+      <Stack.Screen name="settings/reminders/edit/[id]" />
+      <Stack.Screen name="donate/index" />
+      <Stack.Screen name="donate/payment" />
+      <Stack.Screen name="donate/success" />
     </Stack>
-  );
+  </ThemeProvider>
+);
 }

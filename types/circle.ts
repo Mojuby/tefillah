@@ -1,0 +1,26 @@
+export interface Circle {
+  id: string;
+  name: string;
+  created_by: string;
+  invite_token: string;
+  invite_expires_at: string;
+  max_members: number;
+  new_owner_notified: boolean;
+  created_at: string;
+}
+
+export interface CircleMember {
+  circle_id: string;
+  user_id: string;
+  joined_at: string;
+  // Joined from profiles
+  display_name: string | null;
+  timezone: string;
+  // Computed
+  prayed_today: boolean;
+  nudged_today: boolean;
+}
+
+export interface CircleWithMemberCount extends Circle {
+  member_count: number;
+}

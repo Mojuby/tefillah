@@ -1,54 +1,53 @@
 import { useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-} from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/hooks/use-auth';
+import { useTheme } from '@/hooks/use-theme';
+import { Spacing, Radius, Layout } from '@/constants/spacing';
+import { FontSize, FontWeight } from '@/constants/typography';
 
 export default function LoginScreen() {
   const router = useRouter();
   const { signIn } = useAuth();
+  const { colors } = useTheme();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = async () => {
-    if (!email || !password) {
-      Alert.alert('Missing fields', 'Please enter your email and password.');
-      return;
-    }
-
+    if (!email || !password) { Alert.alert('Missing fields', 'Please enter your email and password.'); return; }
     setLoading(true);
     const { error } = await signIn({ email, password });
     setLoading(false);
+    if (error) { Alert.alert('Login failed', error.message); return; }
+  };
 
-    if (error) {
-      Alert.alert('Login failed', error.message);
-      return;
-    }
-
-    // Navigation is handled by the root layout session listener.
+  const inputStyle = {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: Radius.md,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: 14,
+    fontSize: FontSize.md,
+    marginBottom: Spacing.md,
+    color: colors.text,
+    backgroundColor: colors.backgroundAlt,
   };
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={{ flex: 1, backgroundColor: colors.background, paddingHorizontal: Layout.screenPaddingH, justifyContent: 'center' }}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <Text style={styles.title}>Sign in</Text>
+      <Text style={{ fontSize: FontSize.xxxl, fontWeight: FontWeight.bold, color: colors.text, marginBottom: Spacing.xxl }}>Sign in</Text>
 
       <TextInput
-        style={styles.input}
+        style={inputStyle}
         placeholder="Email"
+        placeholderTextColor={colors.textTertiary}
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
@@ -56,82 +55,46 @@ export default function LoginScreen() {
         autoComplete="email"
       />
 
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        autoComplete="password"
-      />
+      {/* Password with eye toggle */}
+      <View style={{ marginBottom: Spacing.md }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, backgroundColor: colors.backgroundAlt }}>
+          <TextInput
+            style={{ flex: 1, paddingHorizontal: Spacing.lg, paddingVertical: 14, fontSize: FontSize.md, color: colors.text }}
+            placeholder="Password"
+            placeholderTextColor={colors.textTertiary}
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry={!showPassword}
+            autoComplete="password"
+          />
+          <TouchableOpacity
+            style={{ paddingHorizontal: Spacing.md }}
+            onPress={() => setShowPassword((prev) => !prev)}
+          >
+            <Ionicons
+              name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+              size={20}
+              color={colors.textTertiary}
+            />
+          </TouchableOpacity>
+        </View>
+      </View>
 
-      <TouchableOpacity
-        onPress={() => router.push('/(auth)/forgot-password')}
-        style={styles.forgotPasswordLink}
-      >
-        <Text style={styles.linkText}>Forgot password?</Text>
+      <TouchableOpacity onPress={() => router.push('/(auth)/forgot-password')} style={{ alignSelf: 'flex-end', marginBottom: Spacing.xl }}>
+        <Text style={{ fontSize: FontSize.sm, color: colors.textSecondary }}>Forgot password?</Text>
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={[styles.primaryButton, loading && styles.disabledButton]}
+        style={{ backgroundColor: colors.primary, paddingVertical: 16, borderRadius: Radius.md, alignItems: 'center', marginBottom: Spacing.lg, opacity: loading ? 0.6 : 1 }}
         onPress={handleLogin}
         disabled={loading}
       >
-        {loading
-          ? <ActivityIndicator color="#fff" />
-          : <Text style={styles.primaryButtonText}>Sign in</Text>
-        }
+        {loading ? <ActivityIndicator color={colors.textOnPrimary} /> : <Text style={{ color: colors.textOnPrimary, fontSize: FontSize.md, fontWeight: FontWeight.semibold }}>Sign in</Text>}
       </TouchableOpacity>
 
       <TouchableOpacity onPress={() => router.push('/(auth)/signup')}>
-        <Text style={styles.linkText}>Don't have an account? Sign up</Text>
+        <Text style={{ fontSize: FontSize.sm, color: colors.textSecondary, textAlign: 'center' }}>Don't have an account? Sign up</Text>
       </TouchableOpacity>
     </KeyboardAvoidingView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: 24,
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-    marginBottom: 32,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 16,
-    marginBottom: 12,
-  },
-  forgotPasswordLink: {
-    alignSelf: 'flex-end',
-    marginBottom: 24,
-  },
-  primaryButton: {
-    backgroundColor: '#000',
-    paddingVertical: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  disabledButton: {
-    opacity: 0.6,
-  },
-  primaryButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  linkText: {
-    color: '#666',
-    fontSize: 14,
-    textAlign: 'center',
-  },
-});

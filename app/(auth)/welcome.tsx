@@ -1,72 +1,35 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useTheme } from '@/hooks/use-theme';
+import { Spacing, Radius, Layout } from '@/constants/spacing';
+import { FontSize, FontWeight } from '@/constants/typography';
 
 export default function WelcomeScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Tefillah</Text>
-      <Text style={styles.subtitle}>Your prayer companion</Text>
+    <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Layout.screenPaddingH }}>
+      <Text style={{ fontSize: FontSize.hero, fontWeight: FontWeight.bold, color: colors.primary, marginBottom: Spacing.sm }}>
+        Tefillah
+      </Text>
+      <Text style={{ fontSize: FontSize.lg, color: colors.textSecondary, marginBottom: Spacing.huge }}>
+        Your prayer companion
+      </Text>
 
       <TouchableOpacity
-        style={styles.primaryButton}
+        style={{ width: '100%', backgroundColor: colors.primary, paddingVertical: 16, borderRadius: Radius.md, alignItems: 'center', marginBottom: Spacing.md }}
         onPress={() => router.push('/(auth)/signup')}
       >
-        <Text style={styles.primaryButtonText}>Create account</Text>
+        <Text style={{ color: colors.textOnPrimary, fontSize: FontSize.md, fontWeight: FontWeight.semibold }}>Create account</Text>
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={styles.secondaryButton}
+        style={{ width: '100%', borderWidth: 1.5, borderColor: colors.primary, paddingVertical: 16, borderRadius: Radius.md, alignItems: 'center' }}
         onPress={() => router.push('/(auth)/login')}
       >
-        <Text style={styles.secondaryButtonText}>Sign in</Text>
+        <Text style={{ color: colors.primary, fontSize: FontSize.md, fontWeight: FontWeight.semibold }}>Sign in</Text>
       </TouchableOpacity>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-  },
-  title: {
-    fontSize: 32,
-    fontWeight: '700',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#666',
-    marginBottom: 48,
-  },
-  primaryButton: {
-    width: '100%',
-    backgroundColor: '#000',
-    paddingVertical: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  primaryButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  secondaryButton: {
-    width: '100%',
-    borderWidth: 1,
-    borderColor: '#000',
-    paddingVertical: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  secondaryButtonText: {
-    color: '#000',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-});
