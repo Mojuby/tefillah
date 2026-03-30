@@ -5,17 +5,14 @@ import { useWeeklyPrayerData } from '@/hooks/use-weekly-prayer-data';
 
 interface Props {
   colors: ThemeColors;
+  userId: string | undefined;
+  refreshKey?: number;
 }
 
-export function WeeklyJourneyCard({ colors }: Props) {
-  const { session } = useAuth();
-  const userId = session?.user?.id;
-  const { summary, days, loading } = useWeeklyPrayerData(userId);
+export function WeeklyJourneyCard({ colors, userId, refreshKey = 0 }: Props) {
+  const { summary, days, loading } = useWeeklyPrayerData(userId, refreshKey);
 
   const styles = makeStyles(colors);
-
-  const todayIndex = days.findIndex((d) => d.isToday);
-  const daysWithData = days.filter((d) => d.minutes > 0).length;
   const maxMinutes = Math.max(...days.map((d) => d.minutes), 1);
 
   return (
@@ -29,9 +26,8 @@ export function WeeklyJourneyCard({ colors }: Props) {
         )}
       </View>
 
-      {/* Day dots */}
       <View style={styles.daysRow}>
-        {days.map((day, i) => {
+        {days.map((day) => {
           const hasActivity = day.minutes > 0;
           const isToday = day.isToday;
           const intensity = hasActivity
@@ -44,9 +40,7 @@ export function WeeklyJourneyCard({ colors }: Props) {
                 style={[
                   styles.dayDot,
                   {
-                    backgroundColor: hasActivity
-                      ? colors.primary
-                      : colors.borderLight,
+                    backgroundColor: hasActivity ? colors.primary : colors.borderLight,
                     opacity: hasActivity ? intensity + 0.3 : 1,
                     borderWidth: isToday ? 2 : 0,
                     borderColor: colors.accent,
@@ -66,7 +60,6 @@ export function WeeklyJourneyCard({ colors }: Props) {
         })}
       </View>
 
-      {/* Summary row */}
       <View style={styles.summaryRow}>
         <View style={styles.summaryItem}>
           <Text style={styles.summaryValue}>{summary.daysActive}</Text>

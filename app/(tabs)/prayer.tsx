@@ -221,7 +221,7 @@ export default function PrayerScreen() {
           {/* Weekly Journey */}
           {screenState !== 'running' && (
             <View style={styles.section}>
-              <WeeklyJourneyCard colors={colors} />
+              <WeeklyJourneyCard colors={colors} userId={userId} refreshKey={refreshSessions} />
             </View>
           )}
 

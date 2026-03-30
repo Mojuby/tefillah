@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { PrayerSession } from '@/types/prayer';
 
 export interface DayData {
-  label: string;       // 'Mon', 'Tue', etc.
-  date: string;        // ISO date string YYYY-MM-DD
+  label: string;
+  date: string;
   minutes: number;
   isToday: boolean;
 }
@@ -27,8 +27,8 @@ const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 function getStartOfWeek(date: Date): Date {
   const d = new Date(date);
-  const day = d.getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
-  const diff = day === 0 ? -6 : 1 - day; // adjust to Monday
+  const day = d.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
   d.setDate(d.getDate() + diff);
   d.setHours(0, 0, 0, 0);
   return d;
@@ -58,25 +58,20 @@ interface SessionWithStartTime {
 function calculateStreak(sessions: SessionWithStartTime[]): number {
   if (sessions.length === 0) return 0;
 
-  // Get unique days that had at least one session, sorted descending.
   const sessionDays = Array.from(
     new Set(sessions.map((s) => s.start_time.split('T')[0]))
   ).sort((a, b) => (a > b ? -1 : 1));
 
   const today = toDateString(new Date());
-  const yesterday = toDateString(
-    new Date(Date.now() - 24 * 60 * 60 * 1000)
-  );
+  const yesterday = toDateString(new Date(Date.now() - 24 * 60 * 60 * 1000));
 
-  // Streak only counts if user prayed today or yesterday.
   if (sessionDays[0] !== today && sessionDays[0] !== yesterday) return 0;
 
   let streak = 1;
   for (let i = 1; i < sessionDays.length; i++) {
     const prev = new Date(sessionDays[i - 1]);
     const curr = new Date(sessionDays[i]);
-    const diffDays =
-      (prev.getTime() - curr.getTime()) / (1000 * 60 * 60 * 24);
+    const diffDays = (prev.getTime() - curr.getTime()) / (1000 * 60 * 60 * 24);
     if (diffDays === 1) {
       streak++;
     } else {
@@ -87,7 +82,10 @@ function calculateStreak(sessions: SessionWithStartTime[]): number {
   return streak;
 }
 
-export function useWeeklyPrayerData(userId: string | undefined): WeeklyPrayerData {
+export function useWeeklyPrayerData(
+  userId: string | undefined,
+  refreshKey: number = 0
+): WeeklyPrayerData {
   const [days, setDays] = useState<DayData[]>([]);
   const [summary, setSummary] = useState<WeeklySummary>({
     totalMinutes: 0,
@@ -98,7 +96,7 @@ export function useWeeklyPrayerData(userId: string | undefined): WeeklyPrayerDat
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
 
-  const refetch = () => setTick((t) => t + 1);
+  const refetch = useCallback(() => setTick((t) => t + 1), []);
 
   useEffect(() => {
     if (!userId) {
@@ -136,7 +134,6 @@ export function useWeeklyPrayerData(userId: string | undefined): WeeklyPrayerDat
       const sessions: PrayerSession[] = data ?? [];
       const weekDays = buildWeekDays(startOfWeek);
 
-      // Aggregate duration in seconds per day, then convert to minutes.
       sessions.forEach((session) => {
         const sessionDate = session.start_time.split('T')[0];
         const day = weekDays.find((d) => d.date === sessionDate);
@@ -148,8 +145,6 @@ export function useWeeklyPrayerData(userId: string | undefined): WeeklyPrayerDat
       const totalMinutes = weekDays.reduce((sum, d) => sum + d.minutes, 0);
       const daysActive = weekDays.filter((d) => d.minutes > 0).length;
 
-      // Streak needs all past sessions, not just this week.
-      // Fetch last 60 days to calculate accurately.
       const sixtyDaysAgo = new Date();
       sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 60);
 
@@ -171,7 +166,7 @@ export function useWeeklyPrayerData(userId: string | undefined): WeeklyPrayerDat
 
     fetchData();
     return () => { cancelled = true; };
-  }, [userId, tick]);
+  }, [userId, tick, refreshKey]);
 
   return { days, summary, loading, error, refetch };
 }

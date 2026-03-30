@@ -39,8 +39,8 @@ export default function RootLayout() {
       <Stack.Screen name="circle/[id]" />
       <Stack.Screen name="join/[token]" />
       <Stack.Screen name="profile/edit" />
-      <Stack.Screen name="settings" />
-      <Stack.Screen name="settings/reminders" />
+      <Stack.Screen name="settings/index" />
+      <Stack.Screen name="settings/reminders/index" />
       <Stack.Screen name="settings/reminders/new" />
       <Stack.Screen name="settings/reminders/edit/[id]" />
       <Stack.Screen name="donate/index" />
