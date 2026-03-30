@@ -29,13 +29,11 @@ export function useAuth(): AuthState & AuthActions {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Hydrate session from AsyncStorage on mount.
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setLoading(false);
     });
 
-    // Listen for auth state changes (login, logout, token refresh).
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (_event, session) => {
         setSession(session);
@@ -48,6 +46,17 @@ export function useAuth(): AuthState & AuthActions {
 
   const signUp = async ({ email, password }: SignUpParams) => {
     const { data, error } = await supabase.auth.signUp({ email, password });
+
+    if (error) return { error, userId: null };
+
+    // Supabase returns a user with empty identities for duplicate emails
+    if (data?.user && data.user.identities && data.user.identities.length === 0) {
+      return {
+        error: new AuthError('An account with this email already exists.'),
+        userId: null,
+      };
+    }
+
     return { error, userId: data?.user?.id ?? null };
   };
 
@@ -63,7 +72,7 @@ export function useAuth(): AuthState & AuthActions {
 
   const resetPassword = async (email: string) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: 'tefillah://reset-password',
+      redirectTo: 'tefillah://reset-password',
     });
     return { error };
   };

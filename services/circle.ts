@@ -59,7 +59,12 @@ export async function createCircle(params: {
     .select()
     .single();
 
-  if (circleError) return { data: null, error: circleError.message };
+  if (circleError) {
+    if (circleError.code === '23505') {
+      return { data: null, error: 'You already have a circle with that name.' };
+    }
+    return { data: null, error: circleError.message };
+  }
 
   const { error: memberError } = await supabase
     .from('circle_members')
@@ -179,7 +184,6 @@ export async function leaveCircle(params: {
   const isCreator = circle.created_by === params.userId;
 
   if (isCreator) {
-    // Find next owner before doing anything
     const { data: otherMembers, error: membersError } = await supabase
       .from('circle_members')
       .select('user_id, joined_at')
@@ -197,7 +201,7 @@ export async function leaveCircle(params: {
       .eq('circle_id', params.circleId)
       .or(`from_user_id.eq.${params.userId},to_user_id.eq.${params.userId}`);
 
-    // Remove membership BEFORE touching the circle
+    // Remove membership before touching the circle
     const { error: leaveError } = await supabase
       .from('circle_members')
       .delete()
@@ -219,9 +223,9 @@ export async function leaveCircle(params: {
       const newOwner = otherMembers[0];
       const { error: transferError } = await supabase
         .rpc('transfer_circle_ownership', {
-        p_circle_id: params.circleId,
-        p_new_owner_id: newOwner.user_id,
-      });
+          p_circle_id: params.circleId,
+          p_new_owner_id: newOwner.user_id,
+        });
 
       if (transferError) return { error: transferError.message };
     }
@@ -243,6 +247,20 @@ export async function leaveCircle(params: {
     .eq('user_id', params.userId);
 
   if (leaveError) return { error: leaveError.message };
+
+  // Check if circle is now empty — if so delete it
+  const { data: remainingMembers } = await supabase
+    .from('circle_members')
+    .select('user_id')
+    .eq('circle_id', params.circleId);
+
+  if (!remainingMembers || remainingMembers.length === 0) {
+    await supabase
+      .from('circles')
+      .delete()
+      .eq('id', params.circleId);
+  }
+
   return { error: null };
 }
 
@@ -283,7 +301,7 @@ export async function getCircleDetail(params: {
 
   const profileMap: Record<string, { timezone: string; display_name: string | null }> = {};
   profiles?.forEach((p) => { profileMap[p.id] = { timezone: p.timezone, display_name: p.display_name }; });
-  
+
   const yesterday = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
   const { data: sessions } = await supabase
     .from('prayer_sessions')
