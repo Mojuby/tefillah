@@ -74,7 +74,7 @@ export default function PrayerScreen() {
         useNativeDriver: true,
       }),
     ]).start();
-  }, []);
+  }, [contentAnim, headerAnim]);
 
   const handleStart = () => {
     setError(null);

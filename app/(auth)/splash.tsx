@@ -15,7 +15,7 @@ export default function SplashScreen() {
     } else {
       router.replace('/(auth)/welcome');
     }
-  }, [session, loading]);
+  }, [session, loading, router]);
 
   return (
     <View style={styles.container}>

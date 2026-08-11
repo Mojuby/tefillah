@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import * as Linking from 'expo-linking';
+
 import { buildPaystackUrl } from '@/lib/paystack';
 import { SupportedCurrency } from '@/types/donation';
 
@@ -21,10 +21,11 @@ export default function PaymentScreen() {
     name: string;
   }>();
 
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
 
   useEffect(() => {
     openPaystack();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const openPaystack = async () => {

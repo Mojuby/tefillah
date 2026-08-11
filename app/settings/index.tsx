@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme, ThemePreference } from '@/hooks/use-theme';
 import { ColorTokens } from '@/constants/colors';
-import { Spacing, Radius, Layout } from '@/constants/spacing';
+import { Spacing, Layout } from '@/constants/spacing';
 import { FontSize, FontWeight } from '@/constants/typography';
 
 function SettingsRow({ label, onPress, destructive, colors }: { label: string; onPress: () => void; destructive?: boolean; colors: ColorTokens }) {

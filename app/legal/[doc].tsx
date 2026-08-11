@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { useState } from 'react';
+
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const PRIVACY_POLICY_HTML = `<!DOCTYPE html>

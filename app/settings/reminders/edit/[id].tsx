@@ -55,7 +55,7 @@ export default function EditReminderScreen() {
       setLoading(false);
     }
     loadReminder();
-  }, [id, userId]);
+  }, [id, userId, router]);
 
   const toggleDay = (day: number) => {
     setSelectedDays((prev) => prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]);

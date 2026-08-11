@@ -93,7 +93,7 @@ export default function LoginScreen() {
       </TouchableOpacity>
 
       <TouchableOpacity onPress={() => router.push('/(auth)/signup')}>
-        <Text style={{ fontSize: FontSize.sm, color: colors.textSecondary, textAlign: 'center' }}>Don't have an account? Sign up</Text>
+        <Text style={{ fontSize: FontSize.sm, color: colors.textSecondary, textAlign: 'center' }}>Don&apos;t have an account? Sign up</Text>
       </TouchableOpacity>
     </KeyboardAvoidingView>
   );

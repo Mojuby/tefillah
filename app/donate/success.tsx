@@ -24,7 +24,7 @@ export default function DonationSuccessScreen() {
       <Text style={styles.emoji}>🙏</Text>
       <Text style={styles.title}>Thank you</Text>
       <Text style={styles.subtitle}>
-        Your donation{formattedAmount ? ` of ${formattedAmount}` : ''} means a lot to us. You're helping keep Tefillah free and growing for everyone.
+        Your donation{formattedAmount ? ` of ${formattedAmount}` : ''} means a lot to us. You&apos;re helping keep Tefillah free and growing for everyone.
       </Text>
 
       <TouchableOpacity

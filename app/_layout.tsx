@@ -20,7 +20,7 @@ export default function RootLayout() {
   } else if (session && segments[0] === '(auth)') {
     router.replace('/(tabs)/prayer');
   }
-}, [session, loading, segments]);
+}, [session, loading, segments, router]);
 
   if (loading) {
     return (

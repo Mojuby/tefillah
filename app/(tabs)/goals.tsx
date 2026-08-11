@@ -82,7 +82,7 @@ function SetGoalModal({ visible, initialDailyMinutes, initialWeeklyDays, onSave,
   const [daily, setDaily] = useState(initialDailyMinutes.toString());
   const [weekly, setWeekly] = useState(initialWeeklyDays.toString());
 
-  useEffect(() => { setDaily(initialDailyMinutes.toString()); setWeekly(initialWeeklyDays.toString()); }, [visible]);
+  useEffect(() => { setDaily(initialDailyMinutes.toString()); setWeekly(initialWeeklyDays.toString()); }, [visible, initialDailyMinutes, initialWeeklyDays]);
 
   const handleSave = () => {
     const d = parseInt(daily, 10);
@@ -123,7 +123,7 @@ export default function GoalsScreen() {
   const timezone = profile?.timezone ?? 'UTC';
   const { goal, progress, loading, refetch } = useGoal(userId, timezone);
   const [modalVisible, setModalVisible] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [, setSaving] = useState(false);
 
   useFocusEffect(useCallback(() => { refetch(); }, [refetch]));
 

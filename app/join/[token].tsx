@@ -93,7 +93,7 @@ export default function JoinScreen() {
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Layout.screenPaddingH, backgroundColor: colors.background }}>
       <Text style={{ fontSize: 56, marginBottom: Spacing.lg }}>🤝</Text>
       <Text style={{ fontSize: FontSize.xxxl, fontWeight: FontWeight.bold, color: colors.text, marginBottom: Spacing.sm }}>
-        You're invited
+        You&apos;re invited
       </Text>
       <Text style={{ fontSize: FontSize.md, color: colors.textSecondary, textAlign: 'center', marginBottom: Spacing.xxxl, lineHeight: 24 }}>
         Join <Text style={{ fontWeight: FontWeight.bold, color: colors.text }}>{circle.name}</Text> on Tefillah

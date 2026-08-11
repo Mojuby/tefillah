@@ -32,7 +32,7 @@ export default function RemindersScreen() {
 
   useEffect(() => {
     if (status === 'unknown') requestPermissions();
-  }, [status]);
+  }, [status, requestPermissions]);
 
   useFocusEffect(useCallback(() => { refetch(); }, [refetch]));
 
@@ -93,7 +93,7 @@ export default function RemindersScreen() {
           <View style={{ paddingTop: 60, alignItems: 'center', gap: Spacing.sm }}>
             <Text style={{ fontSize: FontSize.lg, fontWeight: FontWeight.semibold, color: colors.text }}>No reminders yet</Text>
             <Text style={{ fontSize: FontSize.md, color: colors.textTertiary, textAlign: 'center', lineHeight: 22 }}>
-              Add a reminder to get notified when it's time to pray.
+              Add a reminder to get notified when it&apos;s time to pray.
             </Text>
           </View>
         }

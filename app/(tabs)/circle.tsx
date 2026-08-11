@@ -62,7 +62,7 @@ export default function CircleScreen() {
       refetch();
       router.setParams({ refetch: undefined });
     }
-  }, [refetchSignal]);
+  }, [refetchSignal, refetch, router]);
 
   const handleCreate = async () => {
     if (!circleName.trim()) { Alert.alert('Missing name', 'Please enter a name for your circle.'); return; }
