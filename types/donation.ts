@@ -1,16 +1,8 @@
-export type SupportedCurrency = 'NGN' | 'GHS' | 'ZAR' | 'USD';
-
-export interface CurrencyConfig {
-  code: SupportedCurrency;
-  symbol: string;
-  presets: number[];
-  minAmount: number;
-  label: string;
-}
-
-export interface DonationParams {
-  amount: number;
-  currency: SupportedCurrency;
-  email: string;
-  name: string;
+export interface BankAccount {
+  accountName: string;
+  accountNumber: string;
+  bankName: string;
+  sortCode?: string;
+  swiftCode?: string;
+  note?: string;
 }

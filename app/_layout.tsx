@@ -44,8 +44,6 @@ export default function RootLayout() {
       <Stack.Screen name="settings/reminders/new" />
       <Stack.Screen name="settings/reminders/edit/[id]" />
       <Stack.Screen name="donate/index" />
-      <Stack.Screen name="donate/payment" />
-      <Stack.Screen name="donate/success" />
     </Stack>
   </ThemeProvider>
 );
