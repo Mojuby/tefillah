@@ -58,7 +58,7 @@ const PRIVACY_POLICY_HTML = `<!DOCTYPE html>
   </ul>
 
   <h3>3.2 Payment Information</h3>
-  <p>Voluntary donations are made by <strong>bank transfer</strong> directly from your bank to ours. The app only displays our account details — it does not collect, process, or transmit any payment information, and we have no access to your card or bank account details through the app.</p>
+  <p>When you make a voluntary donation, payment is processed by <strong>Paystack</strong> on its own secure page. We do not collect, store, or have access to your card or bank account details. Paystack shares with us a record of the donation, such as the amount, currency, date, and the name and email address you enter on the payment page.</p>
 
   <h3>3.3 Information Collected Automatically</h3>
   <ul>
@@ -95,6 +95,7 @@ const PRIVACY_POLICY_HTML = `<!DOCTYPE html>
   <table>
     <tr><th>Provider</th><th>Purpose</th></tr>
     <tr><td>Supabase</td><td>Database, authentication, and backend infrastructure</td></tr>
+    <tr><td>Paystack</td><td>Payment processing for donations</td></tr>
     <tr><td>Apple / Google</td><td>Push notification delivery</td></tr>
   </table>
 
@@ -191,7 +192,7 @@ const TERMS_OF_SERVICE_HTML = `<!DOCTYPE html>
   <p>When you join or create a Prayer Circle, your display name and daily prayer status are visible to other members. Circle invites expire after 48 hours. Circles are limited to 10 members. You are solely responsible for the circles you create and the members you invite.</p>
 
   <h2>7. Donations</h2>
-  <p>Donations are voluntary and non-refundable except where required by law. Donations are made by bank transfer directly to our account; the app only displays those details and does not process payments. Donations do not grant additional rights or features. Your transfer is subject to your own bank&rsquo;s terms.</p>
+  <p>Donations are voluntary and non-refundable except where required by law. Donations do not grant additional rights or features. Payment processing is handled by Paystack and is subject to its terms.</p>
 
   <h2>8. Intellectual Property</h2>
   <p>All content, features, and functionality of Tefillah are owned by Tefillah and protected by applicable intellectual property laws. You are granted a limited, non-exclusive, non-transferable, revocable licence to use the app for personal, non-commercial purposes.</p>

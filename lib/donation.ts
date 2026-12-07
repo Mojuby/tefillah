@@ -1,31 +1,19 @@
-import { BankAccount } from '@/types/donation';
-
 /**
- * The account donors transfer to. Same details for everyone, regardless of country.
+ * Donations go through a Paystack Payment Page (Paystack dashboard → Payment Pages).
+ * The page handles amount, currency, card/bank/USSD/mobile money and receipts, so the
+ * app needs no Paystack keys, SDK or webhook. Never put a Paystack secret key in the app.
+ *
+ * Set EXPO_PUBLIC_PAYSTACK_PAYMENT_URL to the page link, e.g. https://paystack.shop/pay/tefillah
  */
-export const BANK_ACCOUNT: BankAccount = {
-  accountName: 'MojubaOluwa Amakurugbonwo',
-  accountNumber: '04567838888',
-  bankName: 'GT Bank',
-  // Optional extras — leave undefined to hide the row.
-  sortCode: undefined,
-  swiftCode: undefined,
-  note: undefined,
-};
+const ALLOWED_HOSTS = ['paystack.com', 'paystack.shop'];
 
-export function getAccountFields(account: BankAccount): { label: string; value: string; copyable: boolean }[] {
-  const fields: { label: string; value: string; copyable: boolean }[] = [
-    { label: 'Account name', value: account.accountName, copyable: true },
-    { label: 'Account number', value: account.accountNumber, copyable: true },
-    { label: 'Bank', value: account.bankName, copyable: false },
-  ];
-
-  if (account.sortCode) {
-    fields.push({ label: 'Sort code', value: account.sortCode, copyable: true });
-  }
-  if (account.swiftCode) {
-    fields.push({ label: 'SWIFT / BIC', value: account.swiftCode, copyable: true });
-  }
-
-  return fields;
+/** Returns the Payment Page URL if it is a valid https Paystack link, otherwise null. */
+export function getPaystackPaymentUrl(raw: string | undefined = process.env.EXPO_PUBLIC_PAYSTACK_PAYMENT_URL): string | null {
+  const value = raw?.trim();
+  if (!value) return null;
+  const match = /^https:\/\/([^/?#]+)(\/[^\s]*)?$/i.exec(value);
+  if (!match) return null;
+  const host = match[1].toLowerCase();
+  const allowed = ALLOWED_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
+  return allowed ? value : null;
 }
