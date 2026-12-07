@@ -2,9 +2,16 @@
 --
 -- Reconstructed from what the app code reads and writes. It is written to be
 -- safe to run against an existing project (IF NOT EXISTS / CREATE OR REPLACE /
--- DROP POLICY IF EXISTS), but CHECK constraints inside CREATE TABLE are only
--- applied to tables this script creates. Compare with your live schema first:
---   supabase db dump --schema public > live_schema.sql
+-- DROP POLICY IF EXISTS / ADD COLUMN IF NOT EXISTS). On an existing project it:
+--   * adds any column the app needs that an older table is missing,
+--   * removes EVERY existing policy on these 8 tables and recreates only the
+--     ones below (an old permissive "allow all" policy would otherwise keep
+--     the tables open, because Postgres ORs permissive policies together),
+--   * drops and recreates the RPC functions so changed return types or
+--     parameter names don't make CREATE OR REPLACE fail.
+-- CHECK constraints inside CREATE TABLE are only applied to tables this
+-- script creates. The whole script runs in one transaction: if any statement
+-- fails, nothing is changed and you can fix and re-run it.
 --
 -- Design:
 --   * Every table has RLS on. Users can only touch their own rows directly.
@@ -13,6 +20,8 @@
 --     rules atomically, instead of trusting multi-step client code.
 --   * Circle-mates never read each other's prayer_sessions; they only get the
 --     computed "prayed today" flag from get_circle_members().
+
+begin;
 
 create extension if not exists pg_net with schema extensions;
 
@@ -105,6 +114,46 @@ create table if not exists public.push_tokens (
   updated_at  timestamptz not null default now()
 );
 
+-- Older projects: add any column the app needs that an existing table lacks.
+-- No-ops on a fresh project.
+alter table public.profiles
+  add column if not exists display_name             text,
+  add column if not exists display_name_updated_at  timestamptz,
+  add column if not exists country_code             text,
+  add column if not exists country_name             text,
+  add column if not exists state_name               text,
+  add column if not exists timezone                 text not null default 'UTC',
+  add column if not exists created_at               timestamptz not null default now();
+alter table public.prayer_sessions
+  add column if not exists created_at  timestamptz not null default now();
+alter table public.goals
+  add column if not exists created_at  timestamptz not null default now(),
+  add column if not exists updated_at  timestamptz not null default now();
+alter table public.circles
+  add column if not exists created_by          uuid references auth.users (id) on delete set null,
+  add column if not exists invite_token        text,
+  add column if not exists invite_expires_at   timestamptz,
+  add column if not exists max_members         integer not null default 10,
+  add column if not exists new_owner_notified  boolean not null default true,
+  add column if not exists created_at          timestamptz not null default now();
+update public.circles set invite_token = replace(gen_random_uuid()::text, '-', '') where invite_token is null;
+update public.circles set invite_expires_at = now() + interval '48 hours' where invite_expires_at is null;
+alter table public.circles alter column invite_token set not null, alter column invite_expires_at set not null;
+create unique index if not exists circles_invite_token_key on public.circles (invite_token);
+alter table public.circle_members
+  add column if not exists joined_at  timestamptz not null default now();
+alter table public.nudges
+  add column if not exists nudge_date  date not null default current_date,
+  add column if not exists created_at  timestamptz not null default now();
+alter table public.reminders
+  add column if not exists title             text not null default '',
+  add column if not exists days_of_week      integer[] not null default '{}',
+  add column if not exists is_enabled        boolean not null default true,
+  add column if not exists timezone          text not null default 'UTC',
+  add column if not exists notification_ids  text[] not null default '{}',
+  add column if not exists created_at        timestamptz not null default now(),
+  add column if not exists updated_at        timestamptz not null default now();
+
 -- ---------------------------------------------------------------------------
 -- Row Level Security
 -- ---------------------------------------------------------------------------
@@ -117,6 +166,35 @@ alter table public.circle_members  enable row level security;
 alter table public.nudges          enable row level security;
 alter table public.reminders       enable row level security;
 alter table public.push_tokens     enable row level security;
+
+-- Start clean: remove every existing policy on these tables (including ones an
+-- older setup created under other names), then old versions of the functions
+-- below, so their signatures can change.
+do $$
+declare r record;
+begin
+  for r in
+    select schemaname, tablename, policyname from pg_policies
+    where schemaname = 'public'
+      and tablename in ('profiles','prayer_sessions','goals','circles',
+                        'circle_members','nudges','reminders','push_tokens')
+  loop
+    execute format('drop policy %I on %I.%I', r.policyname, r.schemaname, r.tablename);
+  end loop;
+end $$;
+
+drop function if exists public.is_circle_member(uuid);
+drop function if exists public.create_circle(text);
+drop function if exists public.get_circle_invite(text);
+drop function if exists public.join_circle_with_invite(text);
+drop function if exists public.regenerate_circle_invite(uuid);
+drop function if exists public.mark_circle_owner_notified(uuid);
+drop function if exists public._remove_circle_member(uuid, uuid);
+drop function if exists public.leave_circle(uuid);
+drop function if exists public.transfer_circle_ownership(uuid, uuid);
+drop function if exists public.get_circle_members(uuid);
+drop function if exists public.send_nudge(uuid, uuid);
+drop function if exists public.delete_own_account();
 
 -- Helper used by policies. SECURITY DEFINER so it can read circle_members
 -- without recursing into circle_members' own policy.
@@ -526,3 +604,5 @@ grant execute on function public.get_circle_members(uuid)              to authen
 grant execute on function public.send_nudge(uuid, uuid)                to authenticated;
 grant execute on function public.delete_own_account()                  to authenticated;
 grant execute on function public.get_circle_invite(text)               to anon, authenticated;
+
+commit;
