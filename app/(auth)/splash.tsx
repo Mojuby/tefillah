@@ -10,11 +10,9 @@ export default function SplashScreen() {
   useEffect(() => {
     if (loading) return;
 
-    if (session) {
-      router.replace('/(tabs)/prayer');
-    } else {
-      router.replace('/(auth)/welcome');
-    }
+    // Signed-in users are routed by the root layout (which also resumes a
+    // pending circle invite), so only handle the signed-out case here.
+    if (!session) router.replace('/(auth)/welcome');
   }, [session, loading, router]);
 
   return (

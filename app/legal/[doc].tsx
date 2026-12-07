@@ -62,7 +62,7 @@ const PRIVACY_POLICY_HTML = `<!DOCTYPE html>
 
   <h3>3.3 Information Collected Automatically</h3>
   <ul>
-    <li><strong>Notification tokens:</strong> If you enable prayer reminders, we store a device push notification token.</li>
+    <li><strong>Notification tokens:</strong> If you allow notifications, we store a device push notification token so that nudges from your Prayer Circle members can reach you. Prayer reminders are scheduled on your device.</li>
     <li><strong>Usage data:</strong> Basic app usage information may be collected by our infrastructure provider (Supabase) for operating the service.</li>
   </ul>
 
@@ -105,7 +105,7 @@ const PRIVACY_POLICY_HTML = `<!DOCTYPE html>
   <p>If Tefillah is acquired or its assets transferred, your information may be transferred. We will notify you before your data becomes subject to a different privacy policy.</p>
 
   <h2>6. Data Retention</h2>
-  <p>We retain your personal information for as long as your account is active. You may request deletion by contacting hello.prayerlife@gmail.com. We will process deletion requests within 30 days.</p>
+  <p>We retain your personal information for as long as your account is active. You can delete your account at any time in the app under Me &rarr; Settings &rarr; Delete account, which immediately and permanently deletes your account, profile, prayer sessions, goals, reminders, circle memberships, nudges and push tokens (circles you own are transferred to the longest-standing member). You can also request deletion by contacting hello.prayerlife@gmail.com; we will process such requests within 30 days.</p>
 
   <h2>7. Data Security</h2>
   <p>We implement appropriate technical measures including encrypted data transmission (HTTPS/TLS), secure authentication, and row-level security on our database. No method of internet transmission is 100% secure.</p>
@@ -209,7 +209,7 @@ const TERMS_OF_SERVICE_HTML = `<!DOCTYPE html>
   <p>You agree to indemnify and hold harmless Tefillah and its operators from any claims, liabilities, damages, and expenses arising from your violation of these Terms or use of the app.</p>
 
   <h2>13. Termination</h2>
-  <p>We may suspend or terminate your account at any time for conduct that violates these Terms. You may delete your account at any time by contacting hello.prayerlife@gmail.com.</p>
+  <p>We may suspend or terminate your account at any time for conduct that violates these Terms. You may delete your account at any time in the app under Me &rarr; Settings &rarr; Delete account, or by contacting hello.prayerlife@gmail.com.</p>
 
   <h2>14. Changes to Terms</h2>
   <p>We may modify these Terms at any time. Your continued use of the app after changes take effect constitutes acceptance of the revised Terms.</p>
