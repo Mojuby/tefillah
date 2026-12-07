@@ -1,11 +1,11 @@
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   Animated,
 } from 'react-native';
+import { Text } from '@/components/ui/app-text';
 import { ThemeColors, Spacing, Radius, FontSize, FontWeight } from '@/constants/theme';
 
 const INSPIRATIONS = [
@@ -81,7 +81,7 @@ export function DailyInspirationCard({ colors }: Props) {
       </View>
 
       <Animated.View style={{ opacity: fadeAnim }}>
-        <Text style={styles.quoteText}>"{inspiration.text}"</Text>
+        <Text style={styles.quoteText}>&ldquo;{inspiration.text}&rdquo;</Text>
         <Text style={styles.sourceText}>{inspiration.source}</Text>
       </Animated.View>
 

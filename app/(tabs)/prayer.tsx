@@ -1,7 +1,6 @@
 import { useRef, useEffect, useState } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   StyleSheet,
   ScrollView,
@@ -9,15 +8,18 @@ import {
   Alert,
   StatusBar,
 } from 'react-native';
+import { Text } from '@/components/ui/app-text';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/hooks/use-auth';
+import { useProfile } from '@/hooks/use-profile';
+import { DEVICE_TIMEZONE } from '@/utils/date';
 import { useTheme } from '@/hooks/use-theme';
 import { usePrayerTimer } from '@/hooks/use-prayer-timer';
 import { savePrayerSession } from '@/services/prayer';
 import { PrayerSession } from '@/types/prayer';
 import { Spacing, Radius } from '@/constants/spacing';
-import { FontSize, FontWeight } from '@/constants/typography';//import { TavIcon } from '@/components/tav-icon';
+import { FontSize, FontWeight } from '@/constants/typography';
 import { DailyInspirationCard } from '@/components/daily-inspiration-card';
 import { WeeklyJourneyCard } from '@/components/weekly-journey-card';
 import { PrayerTimerSection } from '@/components/prayer-timer-section';
@@ -36,7 +38,7 @@ function getGreeting(name: string | null): string {
 
 function getSubtext(screenState: ScreenState): string {
   if (screenState === 'running') return 'You are in prayer. Be still.';
-  if (screenState === 'summary') return 'Well done. Your session was saved.';
+  if (screenState === 'summary') return 'Well kept. Your time with God is saved.';
   const hour = new Date().getHours();
   if (hour < 12) return 'Start your day in prayer.';
   if (hour < 17) return 'Pause and turn your heart toward God.';
@@ -48,7 +50,9 @@ export default function PrayerScreen() {
   const { session } = useAuth();
   const { colors, scheme } = useTheme();
   const userId = session?.user?.id;
-  const displayName = null; // Will be fetched from profile in future
+  const { profile } = useProfile(userId);
+  const displayName = profile?.display_name ?? null;
+  const timezone = profile?.timezone ?? DEVICE_TIMEZONE;
 
   const { isRunning, elapsed, start, stop, reset } = usePrayerTimer();
   const [screenState, setScreenState] = useState<ScreenState>('idle');
@@ -221,7 +225,7 @@ export default function PrayerScreen() {
           {/* Weekly Journey */}
           {screenState !== 'running' && (
             <View style={styles.section}>
-              <WeeklyJourneyCard colors={colors} userId={userId} refreshKey={refreshSessions} />
+              <WeeklyJourneyCard colors={colors} userId={userId} refreshKey={refreshSessions} timezone={timezone} />
             </View>
           )}
 

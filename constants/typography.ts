@@ -1,5 +1,3 @@
-import { Platform } from 'react-native';
-
 export const FontSize = {
   xs:    11,
   sm:    13,
@@ -89,6 +87,5 @@ export const TextStyle = {
     fontWeight:    FontWeight.heavy,
     letterSpacing: LetterSpacing.tight,
     fontVariant:   ['tabular-nums'] as any,
-    ...Platform.select({ ios: { fontFamily: 'System' }, android: {} }),
   },
 } as const;

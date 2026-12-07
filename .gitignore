@@ -44,5 +44,8 @@ app-example
 /ios
 /android
 
+# but keep the template
+!.env.example
+
 # Google Play service account key (upload to EAS instead, never commit)
 google-service-account*.json

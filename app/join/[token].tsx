@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 import {
   View,
-  Text,
   ActivityIndicator,
   TouchableOpacity,
   Alert,
 } from 'react-native';
+import { Text } from '@/components/ui/app-text';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
-import { getCircleByToken, joinCircle } from '@/services/circle';
-import { Circle } from '@/types/circle';
+import { getCircleInvite, joinCircleWithInvite } from '@/services/circle';
+import { CircleInvite } from '@/types/circle';
+import { savePendingInvite } from '@/utils/pending-invite';
 import { Spacing, Radius, Layout } from '@/constants/spacing';
 import { FontSize, FontWeight } from '@/constants/typography';
 
@@ -21,7 +22,7 @@ export default function JoinScreen() {
   const { colors } = useTheme();
   const userId = session?.user?.id;
 
-  const [circle, setCircle] = useState<Circle | null>(null);
+  const [circle, setCircle] = useState<CircleInvite | null>(null);
   const [loading, setLoading] = useState(true);
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +34,7 @@ export default function JoinScreen() {
         setLoading(false);
         return;
       }
-      const { data, error } = await getCircleByToken(token);
+      const { data, error } = await getCircleInvite(token);
       if (error) {
         setError(error);
       } else {
@@ -45,20 +46,22 @@ export default function JoinScreen() {
   }, [token]);
 
   const handleJoin = async () => {
-    if (!circle || !userId) return;
+    if (!circle || !userId || !token) return;
     setJoining(true);
-    const { error } = await joinCircle({ circleId: circle.id, userId });
+    const { circleId, error } = await joinCircleWithInvite(token);
     setJoining(false);
 
-    if (error === 'already_member') {
-      router.replace(`/circle/${circle.id}` as any);
+    if (error || !circleId) {
+      Alert.alert('Failed to join', error ?? 'Please try again.');
       return;
     }
-    if (error) {
-      Alert.alert('Failed to join', error);
-      return;
-    }
-    router.replace(`/circle/${circle.id}` as any);
+    router.replace(`/circle/${circleId}` as any);
+  };
+
+  // Signed out: remember the invite so we can come back here after sign-in.
+  const goToAuth = async (path: '/(auth)/login' | '/(auth)/signup') => {
+    if (token) await savePendingInvite(token);
+    router.replace(path);
   };
 
   if (loading) {
@@ -106,13 +109,13 @@ export default function JoinScreen() {
           </Text>
           <TouchableOpacity
             style={{ width: '100%', backgroundColor: colors.primary, paddingVertical: 16, borderRadius: Radius.lg, alignItems: 'center', marginBottom: Spacing.md }}
-            onPress={() => router.replace('/(auth)/login' as any)}
+            onPress={() => goToAuth('/(auth)/login')}
           >
             <Text style={{ color: colors.textOnPrimary, fontSize: FontSize.md, fontWeight: FontWeight.semibold }}>Sign in</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={{ width: '100%', borderWidth: 1, borderColor: colors.border, paddingVertical: 16, borderRadius: Radius.lg, alignItems: 'center', marginBottom: Spacing.md }}
-            onPress={() => router.replace('/(auth)/signup' as any)}
+            onPress={() => goToAuth('/(auth)/signup')}
           >
             <Text style={{ color: colors.text, fontSize: FontSize.md, fontWeight: FontWeight.semibold }}>Create account</Text>
           </TouchableOpacity>

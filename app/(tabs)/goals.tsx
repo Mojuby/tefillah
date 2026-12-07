@@ -1,21 +1,21 @@
 import { useState, useCallback, useEffect } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   ActivityIndicator,
   Alert,
   ScrollView,
-  TextInput,
   Modal,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { Text, TextInput } from '@/components/ui/app-text';
 import { useFocusEffect } from 'expo-router';
 import Svg, { Circle } from 'react-native-svg';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
 import { useProfile } from '@/hooks/use-profile';
+import { DEVICE_TIMEZONE } from '@/utils/date';
 import { useGoal } from '@/hooks/use-goal';
 import { upsertGoal } from '@/services/goal';
 import { GoalProgress } from '@/types/goal';
@@ -120,7 +120,7 @@ export default function GoalsScreen() {
   const { colors } = useTheme();
   const userId = session?.user?.id;
   const { profile } = useProfile(userId);
-  const timezone = profile?.timezone ?? 'UTC';
+  const timezone = profile?.timezone ?? DEVICE_TIMEZONE;
   const { goal, progress, loading, refetch } = useGoal(userId, timezone);
   const [modalVisible, setModalVisible] = useState(false);
   const [, setSaving] = useState(false);

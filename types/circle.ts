@@ -24,3 +24,11 @@ export interface CircleMember {
 export interface CircleWithMemberCount extends Circle {
   member_count: number;
 }
+
+export interface CircleInvite {
+  circle_id: string;
+  name: string;
+  member_count: number;
+  max_members: number;
+  expired: boolean;
+}

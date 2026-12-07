@@ -1,8 +1,6 @@
 import { useState, useEffect } from 'react';
 import {
   View,
-  Text,
-  TextInput,
   TouchableOpacity,
   ActivityIndicator,
   Alert,
@@ -11,6 +9,7 @@ import {
   Modal,
   FlatList,
 } from 'react-native';
+import { Text, TextInput } from '@/components/ui/app-text';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
@@ -68,9 +67,13 @@ export default function EditProfileScreen() {
     if (!userId) return;
     if (displayName.trim().length === 0) { Alert.alert('Missing name', 'Please enter a display name.'); return; }
     setSaving(true);
+    // Only send the name when it changed; otherwise the 14-day name cooldown
+    // also blocked location-only edits.
+    const trimmedName = displayName.trim();
+    const nameChanged = trimmedName !== (profile?.display_name ?? '');
     const { error } = await updateProfile({
       id: userId,
-      display_name: displayName.trim(),
+      display_name: nameChanged ? trimmedName : undefined,
       country_code: selectedCountry?.cca2 as string | undefined,
       country_name: selectedCountry?.name as string | undefined,
       state_name: selectedState?.name,

@@ -1,11 +1,13 @@
 import {
   View,
-  Text,
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
+import { Text } from '@/components/ui/app-text';
 import { useAuth } from '@/hooks/use-auth';
+import { useProfile } from '@/hooks/use-profile';
+import { DEVICE_TIMEZONE } from '@/utils/date';
 import { useTheme } from '@/hooks/use-theme';
 import { useWeeklyPrayerData, DayData } from '@/hooks/use-weekly-prayer-data';
 import { ColorTokens } from '@/constants/colors';
@@ -55,7 +57,8 @@ export default function DashboardScreen() {
   const { session } = useAuth();
   const { colors } = useTheme();
   const userId = session?.user?.id;
-  const { days, summary, loading, error, refetch } = useWeeklyPrayerData(userId);
+  const { profile } = useProfile(userId);
+  const { days, summary, loading, error, refetch } = useWeeklyPrayerData(userId, 0, profile?.timezone ?? DEVICE_TIMEZONE);
 
   const hasActivity = summary.totalMinutes > 0;
 

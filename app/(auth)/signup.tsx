@@ -1,8 +1,6 @@
 import { useState, useMemo } from 'react';
 import {
   View,
-  Text,
-  TextInput,
   TouchableOpacity,
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -11,6 +9,7 @@ import {
   FlatList,
   Modal,
 } from 'react-native';
+import { Text, TextInput } from '@/components/ui/app-text';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import CountryPicker, {
@@ -20,7 +19,6 @@ import CountryPicker, {
 } from 'react-native-country-picker-modal';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
-import { createProfile } from '@/services/profile';
 import {
   getTimezone,
   needsStatePicker,
@@ -87,8 +85,8 @@ export default function SignupScreen() {
       Alert.alert('Password mismatch', 'Passwords do not match.');
       return;
     }
-    if (password.length < 6) {
-      Alert.alert('Weak password', 'Password must be at least 6 characters.');
+    if (password.length < 8) {
+      Alert.alert('Weak password', 'Password must be at least 8 characters.');
       return;
     }
     if (!selectedCountry) {
@@ -101,29 +99,21 @@ export default function SignupScreen() {
     }
 
     setLoading(true);
-    const { error: signUpError, userId } = await signUp({ email, password });
+    const { error: signUpError } = await signUp({
+      email,
+      password,
+      profile: {
+        country_code: selectedCountry.cca2 as string,
+        country_name: selectedCountry.name as string,
+        state_name: selectedState?.name ?? '',
+        timezone: getTimezone(selectedCountry.cca2 as string, selectedState?.name),
+      },
+    });
 
     if (signUpError) {
       setLoading(false);
       Alert.alert('Sign up failed', signUpError.message);
       return;
-    }
-
-    if (userId && selectedCountry) {
-      const timezone = getTimezone(
-        selectedCountry.cca2 as string,
-        selectedState?.name
-      );
-      const { error: profileError } = await createProfile({
-        id: userId,
-        country_code: selectedCountry.cca2 as string,
-        country_name: selectedCountry.name as string,
-        state_name: selectedState?.name ?? '',
-        timezone,
-      });
-      if (profileError) {
-        console.warn('[Tefillah] Profile save failed:', profileError);
-      }
     }
 
     setLoading(false);

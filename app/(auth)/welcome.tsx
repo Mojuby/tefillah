@@ -1,6 +1,8 @@
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
+import { Text } from '@/components/ui/app-text';
 import { useRouter } from 'expo-router';
 import { useTheme } from '@/hooks/use-theme';
+import { BrandMark } from '@/components/brand-mark';
 import { Spacing, Radius, Layout } from '@/constants/spacing';
 import { FontSize, FontWeight } from '@/constants/typography';
 
@@ -10,11 +12,12 @@ export default function WelcomeScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Layout.screenPaddingH }}>
-      <Text style={{ fontSize: FontSize.hero, fontWeight: FontWeight.bold, color: colors.primary, marginBottom: Spacing.sm }}>
-        Tefillah
+      <BrandMark size={96} />
+      <Text style={{ fontSize: FontSize.hero, fontWeight: FontWeight.semibold, letterSpacing: -1, color: colors.text, marginTop: Spacing.lg, marginBottom: Spacing.xs }}>
+        tefillah
       </Text>
       <Text style={{ fontSize: FontSize.lg, color: colors.textSecondary, marginBottom: Spacing.huge }}>
-        Your prayer companion
+        A quieter prayer habit
       </Text>
 
       <TouchableOpacity

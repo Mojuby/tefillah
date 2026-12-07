@@ -1,17 +1,16 @@
 import { useState, useCallback, useEffect } from 'react';
 import {
   View,
-  Text,
   FlatList,
   TouchableOpacity,
   ActivityIndicator,
   Alert,
   Modal,
-  TextInput,
   RefreshControl,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { Text, TextInput } from '@/components/ui/app-text';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
@@ -69,7 +68,7 @@ export default function CircleScreen() {
     if (!userId) return;
 
     setCreating(true);
-    const { data, error } = await createCircle({ name: circleName, userId });
+    const { data, error } = await createCircle({ name: circleName });
     setCreating(false);
 
     if (error) { Alert.alert('Failed to create circle', error); return; }

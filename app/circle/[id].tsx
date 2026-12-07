@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import {
   View,
-  Text,
   FlatList,
   TouchableOpacity,
   ActivityIndicator,
@@ -9,6 +8,7 @@ import {
   Share,
   RefreshControl,
 } from 'react-native';
+import { Text } from '@/components/ui/app-text';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { useAuth } from '@/hooks/use-auth';
@@ -16,6 +16,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useCircleDetail } from '@/hooks/use-circle-detail';
 import { sendNudge, regenerateInviteToken, leaveCircle, markOwnerNotified } from '@/services/circle';
 import { CircleMember } from '@/types/circle';
+import { buildInviteLink } from '@/utils/invite';
 import { ColorTokens } from '@/constants/colors';
 import { Spacing, Radius, Shadow, Layout } from '@/constants/spacing';
 import { FontSize, FontWeight } from '@/constants/typography';
@@ -42,7 +43,7 @@ function MemberRow({ member, isCurrentUser, isCreator, onNudge, nudging, colors 
 
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: FontSize.md, fontWeight: FontWeight.semibold, color: colors.text, marginBottom: 2 }}>
-          {isCurrentUser ? 'You' : 'Member'}{isCreator ? ' 👑' : ''}
+          {isCurrentUser ? 'You' : member.display_name ?? 'Member'}{isCreator ? ' 👑' : ''}
         </Text>
         <Text style={{ fontSize: FontSize.sm, color: member.prayed_today ? colors.success : colors.textTertiary }}>
           {member.prayed_today ? 'Prayed today' : 'Not yet'}
@@ -81,7 +82,7 @@ export default function CircleDetailScreen() {
   const [leaving, setLeaving] = useState(false);
 
   const isCreator = circle?.created_by === userId;
-  const inviteLink = circle ? `tefillah://join/${circle.invite_token}` : null;
+  const inviteLink = circle ? buildInviteLink(circle.invite_token) : null;
 
   useEffect(() => {
     if (!circle || !userId) return;
@@ -118,7 +119,7 @@ export default function CircleDetailScreen() {
         text: 'Regenerate', style: 'destructive',
         onPress: async () => {
           setRegenerating(true);
-          const { error } = await regenerateInviteToken({ circleId: circle.id, userId });
+          const { error } = await regenerateInviteToken(circle.id);
           setRegenerating(false);
           if (error) { Alert.alert('Failed', error); return; }
           refetch();
@@ -130,7 +131,7 @@ export default function CircleDetailScreen() {
   const handleNudge = async (toUserId: string) => {
     if (!circle) return;
     setNudgingUserId(toUserId);
-    const { error } = await sendNudge({ circleId: circle.id, fromUserId: userId, toUserId });
+    const { error } = await sendNudge({ circleId: circle.id, toUserId });
     setNudgingUserId(null);
     if (error === 'already_nudged') { Alert.alert('Already nudged', 'You already nudged this person today.'); return; }
     if (error) { Alert.alert('Failed', error); return; }
@@ -162,7 +163,7 @@ export default function CircleDetailScreen() {
           style: 'destructive',
           onPress: async () => {
             setLeaving(true);
-            const { error } = await leaveCircle({ circleId: circle.id, userId });
+            const { error } = await leaveCircle(circle.id);
             setLeaving(false);
             if (error) { Alert.alert('Failed to leave', error); return; }
             router.back();

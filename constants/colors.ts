@@ -1,31 +1,30 @@
+// Brand: "Inner room" mark in Still Waters colours (Dec 2026).
+// Deep water leads, Sand is the light kept inside, Lamplight is Sand
+// deepened so it stays visible on pale screens.
 export const Palette = {
-  sage50:  '#F2F6F3',
-  sage100: '#E4EDE6',
-  sage200: '#C4D9C8',
-  sage300: '#9DC0A3',
-  sage400: '#6EA37A',
-  sage500: '#4A8757',
-  sage600: '#3A6D45',
-  sage700: '#2C5434',
+  water50:  '#F4F8F7',
+  water100: '#EAF5F3', // Foam
+  water150: '#DCEEEB',
+  water200: '#D5E3E1',
+  water300: '#9FE0D4', // Shallows
+  water350: '#C9F0E8',
+  water500: '#0F4C55', // Deep water
+  water600: '#0F363C',
+  water700: '#0A363D', // Still
+  water800: '#0A2A2F',
+  water900: '#0F2E33',
 
-  peach50:  '#FEF6F0',
-  peach100: '#FDEADB',
-  peach200: '#FAD0B0',
-  peach300: '#F5B07E',
-  peach400: '#EE8E50',
-  peach500: '#E5722A',
+  sand100:      '#F6E9D2',
+  sand300:      '#F2D7A6', // Sand
+  sand700:      '#5A4422',
+  lamplight:    '#B9792E',
+
+  slate400: '#9DB8B5',
+  slate500: '#4E6B6F',
+  slate600: '#6F8A8D',
+  slate700: '#1F5057',
 
   white:   '#FFFFFF',
-  gray50:  '#F9F9F8',
-  gray100: '#F2F1EF',
-  gray200: '#E5E3DF',
-  gray300: '#CCCAC5',
-  gray400: '#A8A49D',
-  gray500: '#7D7971',
-  gray600: '#5C5852',
-  gray700: '#3D3A36',
-  gray800: '#252320',
-  gray900: '#131210',
 
   error:   '#C0392B',
   success: '#2D7A4F',
@@ -68,73 +67,73 @@ export interface ColorTokens {
 }
 
 export const LightColors: ColorTokens = {
-  background:          Palette.sage50,
-  backgroundAlt:       Palette.gray50,
-  backgroundSecondary: Palette.sage100,
+  background:          Palette.water50,
+  backgroundAlt:       Palette.white,
+  backgroundSecondary: Palette.water100,
   surface:             Palette.white,
-  surfaceAlt:          Palette.gray100,
+  surfaceAlt:          Palette.water100,
 
-  primary:             Palette.sage500,
-  primaryLight:        Palette.sage100,
-  primaryDark:         Palette.sage700,
+  primary:             Palette.water500,
+  primaryLight:        Palette.water150,
+  primaryDark:         Palette.water700,
 
-  accent:              Palette.peach400,
-  accentLight:         Palette.peach100,
+  accent:              Palette.lamplight,
+  accentLight:         Palette.sand100,
 
-  text:                Palette.gray800,
-  textSecondary:       Palette.gray500,
-  textTertiary:        Palette.gray400,
+  text:                Palette.water900,
+  textSecondary:       Palette.slate500,
+  textTertiary:        Palette.slate600,
   textOnPrimary:       Palette.white,
-  timerText:           Palette.gray800,
+  timerText:           Palette.water900,
 
-  border:              Palette.gray200,
-  borderLight:         Palette.gray100,
+  border:              Palette.water200,
+  borderLight:         Palette.water100,
 
-  shadow:              Palette.gray900,
+  shadow:              Palette.water800,
 
   error:               Palette.error,
   success:             Palette.success,
   warning:             Palette.warning,
 
   tabBar:              Palette.white,
-  tabBarBorder:        Palette.gray200,
-  tabBarActive:        Palette.sage500,
-  tabBarInactive:      Palette.gray400,
+  tabBarBorder:        Palette.water200,
+  tabBarActive:        Palette.water500,
+  tabBarInactive:      Palette.slate600,
 };
 
 export const DarkColors: ColorTokens = {
-  background:          Palette.gray900,
-  backgroundAlt:       Palette.gray800,
-  backgroundSecondary: Palette.gray700,
-  surface:             Palette.gray800,
-  surfaceAlt:          Palette.gray700,
+  background:          Palette.water800,
+  backgroundAlt:       Palette.water600,
+  backgroundSecondary: Palette.water700,
+  surface:             Palette.water600,
+  surfaceAlt:          Palette.water700,
 
-  primary:             Palette.sage400,
-  primaryLight:        Palette.sage700,
-  primaryDark:         Palette.sage300,
+  primary:             Palette.water300,
+  primaryLight:        Palette.water500,
+  primaryDark:         Palette.water350,
 
-  accent:              Palette.peach300,
-  accentLight:         Palette.peach500,
+  accent:              Palette.sand300,
+  accentLight:         Palette.sand700,
 
-  text:                Palette.gray50,
-  textSecondary:       Palette.gray400,
-  textTertiary:        Palette.gray500,
-  textOnPrimary:       Palette.white,
-  timerText:           Palette.gray50,
+  text:                Palette.water100,
+  textSecondary:       Palette.slate400,
+  textTertiary:        Palette.slate600,
+  textOnPrimary:       Palette.water800, // Shallows is light, so button text goes dark
+  timerText:           Palette.water100,
 
-  border:              Palette.gray700,
-  borderLight:         Palette.gray800,
+  border:              Palette.slate700,
+  borderLight:         Palette.water600,
 
-  shadow:              Palette.gray900,
+  shadow:              '#000000',
 
   error:               '#E05C4B',
   success:             '#4CAF78',
   warning:             '#E09B5A',
 
-  tabBar:              Palette.gray800,
-  tabBarBorder:        Palette.gray700,
-  tabBarActive:        Palette.sage400,
-  tabBarInactive:      Palette.gray500,
+  tabBar:              Palette.water600,
+  tabBarBorder:        Palette.slate700,
+  tabBarActive:        Palette.water300,
+  tabBarInactive:      Palette.slate600,
 };
 
 export type ThemeColors = ColorTokens;
