@@ -51,9 +51,12 @@ The project is already linked (`extra.eas.projectId` in `app.json`). Run `npx ex
 for ENV in preview production; do
   eas env:create --environment $ENV --name EXPO_PUBLIC_SUPABASE_URL      --value "https://YOUR-PROJECT.supabase.co" --visibility plaintext
   eas env:create --environment $ENV --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "YOUR-ANON-KEY"                    --visibility sensitive
+  eas env:create --environment $ENV --name EXPO_PUBLIC_PAYSTACK_PAYMENT_URL --value "https://paystack.shop/pay/YOUR-PAGE" --visibility plaintext
 done
 eas env:list --environment production
 ```
+
+`EXPO_PUBLIC_PAYSTACK_PAYMENT_URL` is the link of a Paystack **Payment Page** (Paystack dashboard → Payment Pages → New, type Donation). If it is missing, the donate screen shows a message instead of the button.
 
 ### Push notifications (FCM V1)
 
@@ -133,10 +136,11 @@ Do these under **Policy → App content** and **Grow → Store presence**. Play 
   - Location → **Approximate location** (country/region chosen by the user).
   - App activity → **Other user-generated content / In-app actions** (prayer sessions, goals, circles, nudges).
   - Device or other IDs → **Device ID** (push notification token).
+  - Financial info → **Purchase history** (Paystack sends you a record of each donation with the donor's name and email). Card details are entered on Paystack's page, not in the app.
   - Purpose: App functionality, Account management.
   - **Account deletion URL**: `https://mojuby.github.io/tefillah/delete-account.html`
 - **Government apps, Financial features, Health.** No.
-- **Donations screen (review risk).** The app shows bank details for voluntary donations. Google's [Payments policy](https://support.google.com/googleplay/android-developer/answer/9858738) only lets apps take donations outside Play billing in limited cases (for example, for tax-exempt charities). Donations to an individual developer can be flagged. If review rejects it, the quickest fix is to hide the donate screen on Android, or move the bank details to the website and link to it.
+- **Donations screen (review risk).** The donate button opens a Paystack payment page. Google's [Payments policy](https://support.google.com/googleplay/android-developer/answer/9858738) only lets apps take donations outside Play billing in limited cases (for example, for tax-exempt charities). Donations to an individual developer can be flagged. If review rejects it, the quickest fix is to hide the donate screen on Android builds and link to the Paystack page from the website instead.
 - **Store listing.** Short description (80 chars), full description, 512×512 icon, 1024×500 feature graphic, at least 2 phone screenshots.
 
 ## 8. Closed testing: 12 testers for 14 days
