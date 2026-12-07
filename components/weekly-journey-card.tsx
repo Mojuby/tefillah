@@ -6,10 +6,11 @@ interface Props {
   colors: ThemeColors;
   userId: string | undefined;
   refreshKey?: number;
+  timezone?: string;
 }
 
-export function WeeklyJourneyCard({ colors, userId, refreshKey = 0 }: Props) {
-  const { summary, days, loading } = useWeeklyPrayerData(userId, refreshKey);
+export function WeeklyJourneyCard({ colors, userId, refreshKey = 0, timezone }: Props) {
+  const { summary, days, loading } = useWeeklyPrayerData(userId, refreshKey, timezone);
 
   const styles = makeStyles(colors);
   const maxMinutes = Math.max(...days.map((d) => d.minutes), 1);

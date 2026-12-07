@@ -2,35 +2,15 @@ import { useState, useEffect, useCallback } from 'react';
 import { Goal, GoalProgress } from '@/types/goal';
 import { getGoal } from '@/services/goal';
 import { supabase } from '@/lib/supabase';
+import {
+  addDays,
+  DEVICE_TIMEZONE,
+  startOfLocalDay,
+  startOfWeek,
+  toLocalDateString,
+} from '@/utils/date';
 
-function toLocalDateString(date: Date, timezone: string): string {
-  try {
-    const parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: timezone,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).formatToParts(date);
-    const y = parts.find((p) => p.type === 'year')?.value;
-    const m = parts.find((p) => p.type === 'month')?.value;
-    const d = parts.find((p) => p.type === 'day')?.value;
-    return `${y}-${m}-${d}`;
-  } catch {
-    return date.toISOString().split('T')[0];
-  }
-}
-
-function getStartOfWeek(timezone: string): Date {
-  const now = new Date();
-  const localDateStr = toLocalDateString(now, timezone);
-  const localDate = new Date(localDateStr + 'T00:00:00');
-  const day = localDate.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  localDate.setDate(localDate.getDate() + diff);
-  return localDate;
-}
-
-export function useGoal(userId: string | undefined, timezone: string = 'UTC') {
+export function useGoal(userId: string | undefined, timezone: string = DEVICE_TIMEZONE) {
   const [goal, setGoal] = useState<Goal | null>(null);
   const [progress, setProgress] = useState<GoalProgress | null>(null);
   const [loading, setLoading] = useState(true);
@@ -46,35 +26,27 @@ export function useGoal(userId: string | undefined, timezone: string = 'UTC') {
 
     if (!goalData) { setLoading(false); return; }
 
-    // Fetch today's minutes
+    // Today's minutes, using real UTC bounds of the user's local day.
     const today = toLocalDateString(new Date(), timezone);
-    const tomorrow = toLocalDateString(
-      new Date(Date.now() + 24 * 60 * 60 * 1000),
-      timezone
-    );
-
     const { data: todaySessions } = await supabase
       .from('prayer_sessions')
       .select('duration')
       .eq('user_id', userId)
-      .gte('start_time', today + 'T00:00:00')
-      .lt('start_time', tomorrow + 'T00:00:00');
+      .gte('start_time', startOfLocalDay(today, timezone).toISOString())
+      .lt('start_time', startOfLocalDay(addDays(today, 1), timezone).toISOString());
 
     const dailyMinutes = Math.floor(
       (todaySessions ?? []).reduce((sum, s) => sum + s.duration, 0) / 60
     );
 
-    // Fetch this week's active days
-    const startOfWeek = getStartOfWeek(timezone);
-    const endOfWeek = new Date(startOfWeek);
-    endOfWeek.setDate(startOfWeek.getDate() + 7);
-
+    // This week's (Mon-Sun, local) active days.
+    const monday = startOfWeek(today);
     const { data: weekSessions } = await supabase
       .from('prayer_sessions')
       .select('start_time')
       .eq('user_id', userId)
-      .gte('start_time', startOfWeek.toISOString())
-      .lt('start_time', endOfWeek.toISOString());
+      .gte('start_time', startOfLocalDay(monday, timezone).toISOString())
+      .lt('start_time', startOfLocalDay(addDays(monday, 7), timezone).toISOString());
 
     const uniqueDays = new Set(
       (weekSessions ?? []).map((s) =>

@@ -1,6 +1,13 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
-import { PrayerSession } from '@/types/prayer';
+import {
+  addDays,
+  calculateStreak,
+  DEVICE_TIMEZONE,
+  startOfLocalDay,
+  startOfWeek,
+  toLocalDateString,
+} from '@/utils/date';
 
 export interface DayData {
   label: string;
@@ -25,66 +32,10 @@ export interface WeeklyPrayerData {
 
 const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-function getStartOfWeek(date: Date): Date {
-  const d = new Date(date);
-  const day = d.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  d.setDate(d.getDate() + diff);
-  d.setHours(0, 0, 0, 0);
-  return d;
-}
-
-function toDateString(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
-function buildWeekDays(startOfWeek: Date): DayData[] {
-  const today = toDateString(new Date());
-  return DAY_LABELS.map((label, i) => {
-    const d = new Date(startOfWeek);
-    d.setDate(startOfWeek.getDate() + i);
-    const date = toDateString(d);
-    return { label, date, minutes: 0, isToday: date === today };
-  });
-}
-
-interface SessionWithStartTime {
-  start_time: string;
-}
-
-function calculateStreak(sessions: SessionWithStartTime[]): number {
-  if (sessions.length === 0) return 0;
-
-  const sessionDays = Array.from(
-    new Set(sessions.map((s) => s.start_time.split('T')[0]))
-  ).sort((a, b) => (a > b ? -1 : 1));
-
-  const today = toDateString(new Date());
-  const yesterday = toDateString(new Date(Date.now() - 24 * 60 * 60 * 1000));
-
-  if (sessionDays[0] !== today && sessionDays[0] !== yesterday) return 0;
-
-  let streak = 1;
-  for (let i = 1; i < sessionDays.length; i++) {
-    const prev = new Date(sessionDays[i - 1]);
-    const curr = new Date(sessionDays[i]);
-    const diffDays = (prev.getTime() - curr.getTime()) / (1000 * 60 * 60 * 24);
-    if (diffDays === 1) {
-      streak++;
-    } else {
-      break;
-    }
-  }
-
-  return streak;
-}
-
 export function useWeeklyPrayerData(
   userId: string | undefined,
-  refreshKey: number = 0
+  refreshKey: number = 0,
+  timezone: string = DEVICE_TIMEZONE
 ): WeeklyPrayerData {
   const [days, setDays] = useState<DayData[]>([]);
   const [summary, setSummary] = useState<WeeklySummary>({
@@ -110,17 +61,15 @@ export function useWeeklyPrayerData(
       setLoading(true);
       setError(null);
 
-      const now = new Date();
-      const startOfWeek = getStartOfWeek(now);
-      const endOfWeek = new Date(startOfWeek);
-      endOfWeek.setDate(startOfWeek.getDate() + 7);
+      const today = toLocalDateString(new Date(), timezone);
+      const monday = startOfWeek(today);
 
       const { data, error: fetchError } = await supabase
         .from('prayer_sessions')
-        .select('*')
+        .select('start_time, duration')
         .eq('user_id', userId)
-        .gte('start_time', startOfWeek.toISOString())
-        .lt('start_time', endOfWeek.toISOString())
+        .gte('start_time', startOfLocalDay(monday, timezone).toISOString())
+        .lt('start_time', startOfLocalDay(addDays(monday, 7), timezone).toISOString())
         .order('start_time', { ascending: true });
 
       if (cancelled) return;
@@ -131,33 +80,35 @@ export function useWeeklyPrayerData(
         return;
       }
 
-      const sessions: PrayerSession[] = data ?? [];
-      const weekDays = buildWeekDays(startOfWeek);
-
-      sessions.forEach((session) => {
-        const sessionDate = session.start_time.split('T')[0];
-        const day = weekDays.find((d) => d.date === sessionDate);
-        if (day) {
-          day.minutes += Math.floor(session.duration / 60);
-        }
+      const weekDays: DayData[] = DAY_LABELS.map((label, i) => {
+        const date = addDays(monday, i);
+        return { label, date, minutes: 0, isToday: date === today };
       });
+      const secondsByDay = new Map<string, number>();
+      (data ?? []).forEach((session) => {
+        const day = toLocalDateString(new Date(session.start_time), timezone);
+        secondsByDay.set(day, (secondsByDay.get(day) ?? 0) + session.duration);
+      });
+      // Sum seconds first, then round, so several short sessions still count.
+      weekDays.forEach((d) => { d.minutes = Math.floor((secondsByDay.get(d.date) ?? 0) / 60); });
 
       const totalMinutes = weekDays.reduce((sum, d) => sum + d.minutes, 0);
-      const daysActive = weekDays.filter((d) => d.minutes > 0).length;
+      const daysActive = weekDays.filter((d) => secondsByDay.has(d.date)).length;
 
-      const sixtyDaysAgo = new Date();
-      sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 60);
-
-      const { data: allRecentData } = await supabase
+      // Streak: look back far enough to cover long streaks.
+      const { data: recent } = await supabase
         .from('prayer_sessions')
         .select('start_time')
         .eq('user_id', userId)
-        .gte('start_time', sixtyDaysAgo.toISOString())
+        .gte('start_time', startOfLocalDay(addDays(today, -366), timezone).toISOString())
         .order('start_time', { ascending: false });
 
       if (cancelled) return;
 
-      const currentStreak = calculateStreak(allRecentData ?? []);
+      const currentStreak = calculateStreak(
+        (recent ?? []).map((s) => toLocalDateString(new Date(s.start_time), timezone)),
+        today
+      );
 
       setDays(weekDays);
       setSummary({ totalMinutes, daysActive, currentStreak });
@@ -166,7 +117,7 @@ export function useWeeklyPrayerData(
 
     fetchData();
     return () => { cancelled = true; };
-  }, [userId, tick, refreshKey]);
+  }, [userId, tick, refreshKey, timezone]);
 
   return { days, summary, loading, error, refetch };
 }
