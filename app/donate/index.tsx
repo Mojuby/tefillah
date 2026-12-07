@@ -1,34 +1,37 @@
 import { useState } from 'react';
 import {
-  View,
   Text,
   TouchableOpacity,
   ScrollView,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import * as Clipboard from 'expo-clipboard';
+import * as WebBrowser from 'expo-web-browser';
 import { useTheme } from '@/hooks/use-theme';
-import { BANK_ACCOUNT, getAccountFields } from '@/lib/donation';
+import { getPaystackPaymentUrl } from '@/lib/donation';
 import { Spacing, Radius, Layout } from '@/constants/spacing';
 import { FontSize, FontWeight } from '@/constants/typography';
+
+const paymentUrl = getPaystackPaymentUrl();
 
 export default function DonateScreen() {
   const router = useRouter();
   const { colors } = useTheme();
+  const [opening, setOpening] = useState(false);
 
-  const [copiedLabel, setCopiedLabel] = useState<string | null>(null);
-
-  const fields = getAccountFields(BANK_ACCOUNT);
-
-  const handleCopy = async (label: string, value: string) => {
-    await Clipboard.setStringAsync(value);
-    setCopiedLabel(label);
-    setTimeout(() => setCopiedLabel((current) => (current === label ? null : current)), 2000);
-  };
-
-  const handleCopyAll = async () => {
-    const text = fields.map((field) => `${field.label}: ${field.value}`).join('\n');
-    await handleCopy('all', text);
+  const handleDonate = async () => {
+    if (!paymentUrl) return;
+    setOpening(true);
+    try {
+      // In-app browser tab; Paystack confirms the payment and emails the receipt.
+      await WebBrowser.openBrowserAsync(paymentUrl);
+    } catch (err) {
+      console.error('[donate] Could not open Paystack page:', err);
+      Alert.alert('Could not open payment page', 'Please check your connection and try again.');
+    } finally {
+      setOpening(false);
+    }
   };
 
   return (
@@ -47,64 +50,22 @@ export default function DonateScreen() {
         Tefillah is free and always will be. Your support helps us keep it running, improve the app, and reach more people seeking to deepen their prayer life.
       </Text>
 
-      <Text style={{ fontSize: FontSize.sm, fontWeight: FontWeight.semibold, color: colors.textSecondary, marginBottom: Spacing.md }}>
-        Transfer any amount to
-      </Text>
-
-      <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, backgroundColor: colors.surface, marginBottom: Spacing.xl, overflow: 'hidden' }}>
-        {fields.map((field, index) => (
-          <View
-            key={field.label}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              paddingHorizontal: Spacing.lg,
-              paddingVertical: Spacing.lg,
-              borderTopWidth: index === 0 ? 0 : 1,
-              borderTopColor: colors.border,
-              gap: Spacing.md,
-            }}
-          >
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: FontSize.sm, color: colors.textTertiary, marginBottom: 4 }}>
-                {field.label}
-              </Text>
-              <Text style={{ fontSize: FontSize.lg, fontWeight: FontWeight.semibold, color: colors.text }}>
-                {field.value}
-              </Text>
-            </View>
-            {field.copyable && (
-              <TouchableOpacity
-                style={{ paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, backgroundColor: colors.backgroundAlt }}
-                onPress={() => handleCopy(field.label, field.value)}
-              >
-                <Text style={{ fontSize: FontSize.sm, fontWeight: FontWeight.semibold, color: colors.primary }}>
-                  {copiedLabel === field.label ? 'Copied' : 'Copy'}
-                </Text>
-              </TouchableOpacity>
-            )}
-          </View>
-        ))}
-      </View>
-
       <TouchableOpacity
-        style={{ backgroundColor: colors.primary, paddingVertical: 18, borderRadius: Radius.lg, alignItems: 'center', marginBottom: Spacing.lg }}
-        onPress={handleCopyAll}
+        style={{ backgroundColor: colors.primary, paddingVertical: 18, borderRadius: Radius.lg, alignItems: 'center', marginBottom: Spacing.lg, opacity: paymentUrl && !opening ? 1 : 0.4 }}
+        onPress={handleDonate}
+        disabled={!paymentUrl || opening}
       >
-        <Text style={{ color: colors.textOnPrimary, fontSize: FontSize.lg, fontWeight: FontWeight.semibold }}>
-          {copiedLabel === 'all' ? 'Copied to clipboard' : 'Copy account details'}
-        </Text>
+        {opening ? (
+          <ActivityIndicator color={colors.textOnPrimary} />
+        ) : (
+          <Text style={{ color: colors.textOnPrimary, fontSize: FontSize.lg, fontWeight: FontWeight.semibold }}>
+            {paymentUrl ? 'Donate with Paystack' : 'Donations coming soon'}
+          </Text>
+        )}
       </TouchableOpacity>
 
-      {BANK_ACCOUNT.note ? (
-        <Text style={{ fontSize: FontSize.sm, color: colors.textSecondary, textAlign: 'center', lineHeight: 20, marginBottom: Spacing.md }}>
-          {BANK_ACCOUNT.note}
-        </Text>
-      ) : null}
-
       <Text style={{ fontSize: FontSize.sm, color: colors.textTertiary, textAlign: 'center', lineHeight: 20 }}>
-        Transfers go straight to us — the app never sees your bank details. Thank you 🙏
+        You choose the amount on Paystack&apos;s secure page. Card, bank transfer, USSD and mobile money are supported. Tefillah never sees your payment details. Thank you 🙏
       </Text>
     </ScrollView>
   );
