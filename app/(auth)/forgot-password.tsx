@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import {
   View,
-  Text,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
@@ -10,6 +8,7 @@ import {
   Platform,
   Alert,
 } from 'react-native';
+import { Text, TextInput } from '@/components/ui/app-text';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/use-auth';
 

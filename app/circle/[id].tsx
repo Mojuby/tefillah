@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import {
   View,
-  Text,
   FlatList,
   TouchableOpacity,
   ActivityIndicator,
@@ -9,6 +8,7 @@ import {
   Share,
   RefreshControl,
 } from 'react-native';
+import { Text } from '@/components/ui/app-text';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { useAuth } from '@/hooks/use-auth';

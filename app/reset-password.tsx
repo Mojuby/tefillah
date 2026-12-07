@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
   View,
-  Text,
-  TextInput,
   TouchableOpacity,
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -10,6 +8,7 @@ import {
   Alert,
 } from 'react-native';
 import * as Linking from 'expo-linking';
+import { Text, TextInput } from '@/components/ui/app-text';
 import { useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/use-auth';

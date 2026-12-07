@@ -1,4 +1,5 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Text } from '@/components/ui/app-text';
 import { ThemeColors, Spacing, Radius, FontSize, FontWeight } from '@/constants/theme';
 import { useWeeklyPrayerData } from '@/hooks/use-weekly-prayer-data';
 

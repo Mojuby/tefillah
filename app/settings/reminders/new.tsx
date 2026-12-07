@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import {
   View,
-  Text,
-  TextInput,
   TouchableOpacity,
   ScrollView,
   Switch,
@@ -10,6 +8,7 @@ import {
   Alert,
   Platform,
 } from 'react-native';
+import { Text, TextInput } from '@/components/ui/app-text';
 import { useRouter } from 'expo-router';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useAuth } from '@/hooks/use-auth';

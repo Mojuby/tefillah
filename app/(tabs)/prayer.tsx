@@ -1,7 +1,6 @@
 import { useRef, useEffect, useState } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   StyleSheet,
   ScrollView,
@@ -9,6 +8,7 @@ import {
   Alert,
   StatusBar,
 } from 'react-native';
+import { Text } from '@/components/ui/app-text';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/hooks/use-auth';
@@ -38,7 +38,7 @@ function getGreeting(name: string | null): string {
 
 function getSubtext(screenState: ScreenState): string {
   if (screenState === 'running') return 'You are in prayer. Be still.';
-  if (screenState === 'summary') return 'Well done. Your session was saved.';
+  if (screenState === 'summary') return 'Well kept. Your time with God is saved.';
   const hour = new Date().getHours();
   if (hour < 12) return 'Start your day in prayer.';
   if (hour < 17) return 'Pause and turn your heart toward God.';

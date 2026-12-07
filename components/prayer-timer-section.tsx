@@ -1,12 +1,12 @@
 import { useRef, useEffect } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   StyleSheet,
   Animated,
   ActivityIndicator,
 } from 'react-native';
+import { Text } from '@/components/ui/app-text';
 import { ThemeColors, Spacing, Radius, FontSize, FontWeight } from '@/constants/theme';
 
 interface Props {

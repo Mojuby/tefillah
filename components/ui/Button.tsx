@@ -1,13 +1,13 @@
 import React from 'react';
 import {
   TouchableOpacity,
-  Text,
   ActivityIndicator,
   StyleSheet,
   type StyleProp,
   type ViewStyle,
   type TextStyle,
 } from 'react-native';
+import { Text } from '@/components/ui/app-text';
 import { useTheme } from '@/hooks/use-theme';
 import { Radius, Spacing, FontSize, FontWeight } from '@/constants/theme';
 
