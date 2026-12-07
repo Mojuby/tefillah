@@ -59,11 +59,11 @@ const PRIVACY_POLICY_HTML = `<!DOCTYPE html>
   </ul>
 
   <h3>3.2 Payment Information</h3>
-  <p>Voluntary donations are made by <strong>bank transfer</strong> directly from your bank to ours. The app only displays our account details — it does not collect, process, or transmit any payment information, and we have no access to your card or bank account details through the app.</p>
+  <p>When you make a voluntary donation, payment is processed by <strong>Paystack</strong> on its own secure page. We do not collect, store, or have access to your card or bank account details. Paystack shares with us a record of the donation, such as the amount, currency, date, and the name and email address you enter on the payment page.</p>
 
   <h3>3.3 Information Collected Automatically</h3>
   <ul>
-    <li><strong>Notification tokens:</strong> If you enable prayer reminders, we store a device push notification token.</li>
+    <li><strong>Notification tokens:</strong> If you allow notifications, we store a device push notification token so that nudges from your Prayer Circle members can reach you. Prayer reminders are scheduled on your device.</li>
     <li><strong>Usage data:</strong> Basic app usage information may be collected by our infrastructure provider (Supabase) for operating the service.</li>
   </ul>
 
@@ -96,6 +96,7 @@ const PRIVACY_POLICY_HTML = `<!DOCTYPE html>
   <table>
     <tr><th>Provider</th><th>Purpose</th></tr>
     <tr><td>Supabase</td><td>Database, authentication, and backend infrastructure</td></tr>
+    <tr><td>Paystack</td><td>Payment processing for donations</td></tr>
     <tr><td>Apple / Google</td><td>Push notification delivery</td></tr>
   </table>
 
@@ -106,7 +107,7 @@ const PRIVACY_POLICY_HTML = `<!DOCTYPE html>
   <p>If Tefillah is acquired or its assets transferred, your information may be transferred. We will notify you before your data becomes subject to a different privacy policy.</p>
 
   <h2>6. Data Retention</h2>
-  <p>We retain your personal information for as long as your account is active. You may request deletion by contacting hello.prayerlife@gmail.com. We will process deletion requests within 30 days.</p>
+  <p>We retain your personal information for as long as your account is active. You can delete your account at any time in the app under Me &rarr; Settings &rarr; Delete account, which immediately and permanently deletes your account, profile, prayer sessions, goals, reminders, circle memberships, nudges and push tokens (circles you own are transferred to the longest-standing member). You can also request deletion by contacting hello.prayerlife@gmail.com; we will process such requests within 30 days.</p>
 
   <h2>7. Data Security</h2>
   <p>We implement appropriate technical measures including encrypted data transmission (HTTPS/TLS), secure authentication, and row-level security on our database. No method of internet transmission is 100% secure.</p>
@@ -192,7 +193,7 @@ const TERMS_OF_SERVICE_HTML = `<!DOCTYPE html>
   <p>When you join or create a Prayer Circle, your display name and daily prayer status are visible to other members. Circle invites expire after 48 hours. Circles are limited to 10 members. You are solely responsible for the circles you create and the members you invite.</p>
 
   <h2>7. Donations</h2>
-  <p>Donations are voluntary and non-refundable except where required by law. Donations are made by bank transfer directly to our account; the app only displays those details and does not process payments. Donations do not grant additional rights or features. Your transfer is subject to your own bank&rsquo;s terms.</p>
+  <p>Donations are voluntary and non-refundable except where required by law. Donations do not grant additional rights or features. Payment processing is handled by Paystack and is subject to its terms.</p>
 
   <h2>8. Intellectual Property</h2>
   <p>All content, features, and functionality of Tefillah are owned by Tefillah and protected by applicable intellectual property laws. You are granted a limited, non-exclusive, non-transferable, revocable licence to use the app for personal, non-commercial purposes.</p>
@@ -210,7 +211,7 @@ const TERMS_OF_SERVICE_HTML = `<!DOCTYPE html>
   <p>You agree to indemnify and hold harmless Tefillah and its operators from any claims, liabilities, damages, and expenses arising from your violation of these Terms or use of the app.</p>
 
   <h2>13. Termination</h2>
-  <p>We may suspend or terminate your account at any time for conduct that violates these Terms. You may delete your account at any time by contacting hello.prayerlife@gmail.com.</p>
+  <p>We may suspend or terminate your account at any time for conduct that violates these Terms. You may delete your account at any time in the app under Me &rarr; Settings &rarr; Delete account, or by contacting hello.prayerlife@gmail.com.</p>
 
   <h2>14. Changes to Terms</h2>
   <p>We may modify these Terms at any time. Your continued use of the app after changes take effect constitutes acceptance of the revised Terms.</p>

@@ -11,10 +11,7 @@ export function useCircleDetail(circleId: string, viewerUserId: string | undefin
   const fetch = useCallback(async () => {
     if (!viewerUserId) { setLoading(false); return; }
     setLoading(true);
-    const { data, error } = await getCircleDetail({
-      circleId,
-      viewerUserId,
-    });
+    const { data, error } = await getCircleDetail({ circleId });
     if (data) {
       setCircle(data.circle);
       setMembers(data.members);

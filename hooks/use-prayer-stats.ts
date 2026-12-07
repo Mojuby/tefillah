@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
+import { calculateStreak, DEVICE_TIMEZONE, toLocalDateString } from '@/utils/date';
 
 interface PrayerStats {
   totalMinutes: number;
@@ -7,59 +8,9 @@ interface PrayerStats {
   currentStreak: number;
 }
 
-function toLocalDateString(date: Date, timezone: string): string {
-  try {
-    const parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: timezone,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).formatToParts(date);
-    const y = parts.find((p) => p.type === 'year')?.value;
-    const m = parts.find((p) => p.type === 'month')?.value;
-    const d = parts.find((p) => p.type === 'day')?.value;
-    return `${y}-${m}-${d}`;
-  } catch {
-    return date.toISOString().split('T')[0];
-  }
-}
-
-function calculateStreak(
-  sessionDates: string[],
-  timezone: string
-): number {
-  if (!sessionDates.length) return 0;
-
-  const uniqueDays = Array.from(new Set(sessionDates)).sort((a, b) =>
-    a > b ? -1 : 1
-  );
-
-  const today = toLocalDateString(new Date(), timezone);
-  const yesterday = toLocalDateString(
-    new Date(Date.now() - 24 * 60 * 60 * 1000),
-    timezone
-  );
-
-  if (uniqueDays[0] !== today && uniqueDays[0] !== yesterday) return 0;
-
-  let streak = 1;
-  for (let i = 1; i < uniqueDays.length; i++) {
-    const prev = new Date(uniqueDays[i - 1]);
-    const curr = new Date(uniqueDays[i]);
-    const diff = (prev.getTime() - curr.getTime()) / (1000 * 60 * 60 * 24);
-    if (diff === 1) {
-      streak++;
-    } else {
-      break;
-    }
-  }
-
-  return streak;
-}
-
 export function usePrayerStats(
   userId: string | undefined,
-  timezone: string = 'UTC'
+  timezone: string = DEVICE_TIMEZONE
 ) {
   const [stats, setStats] = useState<PrayerStats>({
     totalMinutes: 0,
@@ -97,19 +48,13 @@ export function usePrayerStats(
     );
     const totalSessions = allSessions.length;
 
-    // Streak uses last 60 days — consistent with dashboard logic
-    const sixtyDaysAgo = new Date();
-    sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 60);
-
-    const recentSessions = allSessions.filter(
-      (s) => new Date(s.start_time) >= sixtyDaysAgo
-    );
-
-    const sessionDates = recentSessions.map((s) =>
+    const sessionDates = allSessions.map((s) =>
       toLocalDateString(new Date(s.start_time), timezone)
     );
-
-    const currentStreak = calculateStreak(sessionDates, timezone);
+    const currentStreak = calculateStreak(
+      sessionDates,
+      toLocalDateString(new Date(), timezone)
+    );
 
     setStats({ totalMinutes, totalSessions, currentStreak });
     setLoading(false);

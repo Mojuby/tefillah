@@ -68,7 +68,7 @@ export default function CircleScreen() {
     if (!userId) return;
 
     setCreating(true);
-    const { data, error } = await createCircle({ name: circleName, userId });
+    const { data, error } = await createCircle({ name: circleName });
     setCreating(false);
 
     if (error) { Alert.alert('Failed to create circle', error); return; }

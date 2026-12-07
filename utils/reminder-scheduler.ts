@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { Reminder } from '@/types/reminder';
+import { getReminders, updateReminder } from '@/services/prayer-reminders';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -71,4 +72,25 @@ export async function rescheduleReminder(
   }
 
   return scheduleReminderNotifications(reminder);
+}
+/**
+ * Local notifications live on the device, not in the database. Re-create them
+ * from the user's saved reminders after sign-in so reminders work on a fresh
+ * install / new phone, and so IDs stored in the DB match this device.
+ */
+export async function resyncReminderNotifications(userId: string): Promise<void> {
+  const { data: reminders, error } = await getReminders(userId);
+  if (error) return;
+
+  await Notifications.cancelAllScheduledNotificationsAsync();
+
+  for (const reminder of reminders) {
+    const ids = reminder.is_enabled ? await scheduleReminderNotifications(reminder) : [];
+    await updateReminder({ id: reminder.id, notification_ids: ids });
+  }
+}
+
+/** Stop all of this device's reminders (sign-out / account deletion). */
+export async function cancelAllReminderNotifications(): Promise<void> {
+  await Notifications.cancelAllScheduledNotificationsAsync();
 }
