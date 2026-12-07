@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
+import { Text } from '@/components/ui/app-text';
 import { useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { useTheme } from '@/hooks/use-theme';

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import { Text } from '@/components/ui/app-text';
 import { ThemeColors, Spacing, Radius, FontSize, FontWeight } from '@/constants/theme';
 import { supabase } from '@/lib/supabase';
 import { PrayerSession } from '@/types/prayer';

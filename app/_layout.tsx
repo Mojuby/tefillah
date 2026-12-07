@@ -2,10 +2,15 @@ import { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { useAuth } from '@/hooks/use-auth';
 import { View, ActivityIndicator } from 'react-native';
+import { useFonts } from 'expo-font';
 import ThemeProvider from '@/components/theme-provider';
+import { FontAssets } from '@/constants/fonts';
 
 export default function RootLayout() {
   const { session, loading } = useAuth();
+  // If a font fails to load, carry on with system fonts rather than block the app.
+  const [fontsLoaded, fontError] = useFonts(FontAssets);
+  const fontsReady = fontsLoaded || !!fontError;
   const segments = useSegments();
   const router = useRouter();
 
@@ -22,7 +27,7 @@ export default function RootLayout() {
   }
 }, [session, loading, segments, router]);
 
-  if (loading) {
+  if (loading || !fontsReady) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <ActivityIndicator size="large" />

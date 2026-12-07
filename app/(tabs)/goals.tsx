@@ -1,16 +1,15 @@
 import { useState, useCallback, useEffect } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   ActivityIndicator,
   Alert,
   ScrollView,
-  TextInput,
   Modal,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { Text, TextInput } from '@/components/ui/app-text';
 import { useFocusEffect } from 'expo-router';
 import Svg, { Circle } from 'react-native-svg';
 import { useAuth } from '@/hooks/use-auth';

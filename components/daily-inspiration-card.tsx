@@ -1,11 +1,11 @@
 import { useRef, useEffect, useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   Animated,
 } from 'react-native';
+import { Text } from '@/components/ui/app-text';
 import { ThemeColors, Spacing, Radius, FontSize, FontWeight } from '@/constants/theme';
 
 const INSPIRATIONS = [

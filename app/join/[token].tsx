@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import {
   View,
-  Text,
   ActivityIndicator,
   TouchableOpacity,
   Alert,
 } from 'react-native';
+import { Text } from '@/components/ui/app-text';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
