@@ -1,19 +1,33 @@
 import { supabase } from '@/lib/supabase';
+import { User } from '@supabase/supabase-js';
 import { CreateProfileParams, Profile, UpdateProfileParams } from '@/types/profile';
 
-export async function createProfile(
-  params: CreateProfileParams
-): Promise<{ error: string | null }> {
-  const { error } = await supabase.from('profiles').insert({
-    id: params.id,
-    country_code: params.country_code,
-    country_name: params.country_name,
-    state_name: params.state_name,
-    timezone: params.timezone,
-  });
+/**
+ * Makes sure the signed-in user has a profile row.
+ *
+ * Normally the `handle_new_user` DB trigger creates it at sign-up from the
+ * metadata passed to auth.signUp. This is a fallback for accounts created
+ * before that trigger existed (the old client-side insert ran before the user
+ * had a session, so RLS rejected it and those users have no profile).
+ */
+export async function ensureProfile(user: User): Promise<void> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id')
+    .eq('id', user.id)
+    .maybeSingle();
+  if (error || data) return;
 
-  if (error) return { error: error.message };
-  return { error: null };
+  const meta = (user.user_metadata ?? {}) as Partial<CreateProfileParams>;
+  const deviceTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+
+  await supabase.from('profiles').insert({
+    id: user.id,
+    country_code: meta.country_code ?? null,
+    country_name: meta.country_name ?? null,
+    state_name: meta.state_name ?? null,
+    timezone: meta.timezone ?? deviceTz,
+  });
 }
 
 export async function getProfile(

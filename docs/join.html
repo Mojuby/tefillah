@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Join a prayer circle on Tefillah</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 48px 24px; text-align: center; color: #252320; background: #F2F6F3; }
+    h1 { font-size: 24px; margin-bottom: 8px; }
+    p { color: #7D7971; line-height: 1.6; }
+    a.button { display: block; margin: 16px 0; padding: 16px; border-radius: 12px; background: #4A8757; color: #fff; text-decoration: none; font-weight: 600; }
+    a.secondary { background: transparent; color: #4A8757; border: 1px solid #4A8757; }
+  </style>
+</head>
+<body>
+  <h1>You're invited to pray together</h1>
+  <p>Open this invite in the Tefillah app to join the prayer circle.</p>
+  <a id="open" class="button" href="#">Open in Tefillah</a>
+  <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.moju.tefillah">Get Tefillah on Google Play</a>
+  <script>
+    var token = new URLSearchParams(location.search).get('t') || '';
+    if (/^[A-Za-z0-9]{6,64}$/.test(token)) {
+      var deepLink = 'tefillah://join/' + token;
+      document.getElementById('open').href = deepLink;
+      location.href = deepLink;
+    } else {
+      document.getElementById('open').style.display = 'none';
+      document.querySelector('p').textContent = 'This invite link looks incomplete. Ask the circle owner to share it again.';
+    }
+  </script>
+</body>
+</html>

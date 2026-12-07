@@ -1,50 +1,99 @@
-# Welcome to your Expo app 👋
+# Tefillah
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A calm prayer companion: prayer timer, weekly journey, goals, reminders, and small
+accountability circles with gentle nudges.
 
-## Get started
+**Stack:** Expo SDK 54 · React Native 0.81 · Expo Router · Supabase (Auth + Postgres).
+There is no custom backend. The app talks to Supabase directly with the anon key,
+so **Row Level Security and the SQL functions in `supabase/migrations` are the security boundary.**
 
-1. Install dependencies
+## Project layout
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+app/                 Expo Router screens
+  (auth)/            welcome, login, signup, verify-email, forgot-password
+  (tabs)/            prayer, dashboard, circle, goals, me
+  circle/[id]        circle detail (members, nudges, invite link)
+  join/[token]       invite landing (works signed-out; resumes after sign-in)
+  reset-password     target of the password-reset email
+  settings/          settings, reminders, delete account
+hooks/               data hooks; use-auth.tsx holds the single AuthProvider
+services/            Supabase calls (circles go through RPCs)
+utils/               date/timezone helpers, push + reminder scheduling
+supabase/migrations  schema, RLS, functions, triggers
+supabase/tests       plain-Postgres smoke test for the migration
+docs/join.html       https landing page that forwards invite links into the app
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Local setup
 
-## Learn more
+```bash
+npm ci
+cp .env.example .env    # fill in your Supabase URL + anon key
+npx expo start
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Checks (all should pass before a release):
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npm run typecheck   # tsc
+npm run lint        # expo lint
+npm test            # jest unit tests
+npm run doctor      # expo-doctor
+scripts/test-db.sh  # optional: migration + RLS smoke test (needs local Postgres)
+```
 
-## Join the community
+## Supabase setup
 
-Join our community of developers creating universal apps.
+1. **Back up / compare first.** The migration was reconstructed from the app code. If your
+   project already has tables, dump the live schema and compare before applying:
+   `supabase db dump --schema public > live_schema.sql`.
+2. **Apply the migration**, either with the CLI (`supabase link` then `supabase db push`)
+   or by pasting `supabase/migrations/*.sql` into the SQL editor.
+   It enables `pg_net` (used to send nudge pushes).
+3. **Auth settings** (Dashboard → Authentication → URL Configuration): add
+   `tefillah://reset-password` to *Redirect URLs*. Without it, password-reset emails
+   will not open the app.
+4. Keep **email confirmation on**. Profiles are created by the `handle_new_user` trigger
+   from sign-up metadata, so they no longer depend on the user having a session.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### What the database enforces
+
+| Rule | Where |
+| --- | --- |
+| Users only read/write their own profile, sessions, goals, reminders, push tokens | RLS policies |
+| Circle-mates see only display name + "prayed today" (no sessions) | `get_circle_members()` |
+| Max 5 circles per user, max 10 members per circle, 48h invite expiry | `create_circle()`, `join_circle_with_invite()` |
+| Invite tokens are 122-bit random and only the owner can rotate them | `new_invite_token()`, `regenerate_circle_invite()` |
+| Nudge only circle-mates who have not prayed today, once per day | `send_nudge()` + unique constraint |
+| Owner leaving hands the circle to the longest-standing member; empty circles are deleted | `leave_circle()` |
+| In-app account deletion removes the auth user and cascades all data | `delete_own_account()` |
+
+### Push notifications for nudges
+
+* The app stores an Expo push token in `push_tokens` after sign-in (if notifications are allowed).
+* An `AFTER INSERT` trigger on `nudges` calls the Expo push API through `pg_net`.
+  Delivery failures never block the nudge. Debug with `select * from net._http_response order by created desc;`.
+* **Android release builds need Firebase Cloud Messaging credentials** uploaded to EAS
+  (`eas credentials` → Android → Push Notifications: FCM V1 service account key).
+  Without them `getExpoPushTokenAsync` fails and nudges are saved but not delivered.
+
+Prayer reminders are local notifications scheduled on the device; they are re-created
+from the `reminders` table after each sign-in and cancelled on sign-out.
+
+## Building for Google Play
+
+Release configuration (EAS profiles, package name, versioning) and the Play Console
+checklist live in the deploy guide. Two things from this codebase that a release needs:
+
+* **Environment variables in EAS.** EAS cloud builds do not read `.env`. Create
+  `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` and (optionally)
+  `EXPO_PUBLIC_INVITE_BASE_URL` with `eas env:create` for the production environment.
+  A build without them shows an "App not configured" screen instead of crashing.
+* **Account deletion.** Available in-app at Me → Settings → Delete account, as Google Play requires.
+
+## Known limitations / follow-ups
+
+* Google sign-in, countdown timer and session reflection notes from the brief are not built.
+* The prayer timer pauses while the app is in the background (screen locked).
+* Invite links open the app only when it is installed; there is no deferred deep link after install.

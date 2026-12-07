@@ -59,7 +59,7 @@ export function PrayerTimerSection({
       duration: 600,
       useNativeDriver: true,
     }).start();
-  }, []);
+  }, [fadeAnim]);
 
   useEffect(() => {
     if (isRunning) {
@@ -82,7 +82,7 @@ export function PrayerTimerSection({
     } else {
       pulseAnim.setValue(1);
     }
-  }, [isRunning]);
+  }, [isRunning, pulseAnim]);
 
   const styles = makeStyles(colors);
 

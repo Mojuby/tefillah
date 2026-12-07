@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Alert, Linking } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/use-auth';
@@ -40,7 +41,8 @@ function AppearanceRow({ label, selected, onPress, colors }: { label: string; va
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const { signOut } = useAuth();
+  const { signOut, deleteAccount } = useAuth();
+  const [deleting, setDeleting] = useState(false);
   const { colors, preference, setTheme } = useTheme();
 
   const handleSignOut = async () => {
@@ -55,6 +57,35 @@ export default function SettingsScreen() {
         },
       },
     ]);
+  };
+
+  // Google Play requires in-app account deletion for apps with sign-up.
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      'Delete account?',
+      'This permanently deletes your account, prayer history, goals, reminders and circle memberships. Circles you own are handed to the longest-standing member. This cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Continue',
+          style: 'destructive',
+          onPress: () =>
+            Alert.alert('Are you sure?', 'Your data will be deleted immediately.', [
+              { text: 'Keep my account', style: 'cancel' },
+              {
+                text: 'Delete forever',
+                style: 'destructive',
+                onPress: async () => {
+                  setDeleting(true);
+                  const { error } = await deleteAccount();
+                  setDeleting(false);
+                  if (error) Alert.alert('Could not delete account', error);
+                },
+              },
+            ]),
+        },
+      ]
+    );
   };
 
   return (
@@ -104,6 +135,12 @@ export default function SettingsScreen() {
 
       <View style={{ borderTopWidth: 1, borderTopColor: colors.borderLight }}>
         <SettingsRow label="Sign out" onPress={handleSignOut} destructive colors={colors} />
+        <SettingsRow
+          label={deleting ? 'Deleting account…' : 'Delete account'}
+          onPress={deleting ? () => {} : handleDeleteAccount}
+          destructive
+          colors={colors}
+        />
       </View>
     </ScrollView>
   );

@@ -10,7 +10,6 @@ export interface Profile {
 }
 
 export interface CreateProfileParams {
-  id: string;
   country_code: string;
   country_name: string;
   state_name: string;

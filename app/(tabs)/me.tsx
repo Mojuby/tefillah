@@ -13,6 +13,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
 import { useProfile } from '@/hooks/use-profile';
 import { usePrayerStats } from '@/hooks/use-prayer-stats';
+import { DEVICE_TIMEZONE } from '@/utils/date';
 import { ColorTokens } from '@/constants/colors';
 import { Spacing, Radius, Shadow, Layout } from '@/constants/spacing';
 import { FontSize, FontWeight } from '@/constants/typography';
@@ -56,7 +57,7 @@ export default function MeScreen() {
   const email = session?.user?.email;
 
   const { profile, loading: profileLoading, refetch } = useProfile(userId);
-  const { stats, loading: statsLoading } = usePrayerStats(userId, profile?.timezone ?? 'UTC');
+  const { stats, loading: statsLoading } = usePrayerStats(userId, profile?.timezone ?? DEVICE_TIMEZONE);
 
   useFocusEffect(useCallback(() => { refetch(); }, [refetch]));
 
