@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "tefillah",
+    "name": "Tefillah",
     "slug": "tefillah",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -12,6 +12,8 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.moju.tefillah",
+      "versionCode": 1,
       "intentFilters": [
         {
           "action": "VIEW",
