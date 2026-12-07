@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -81,7 +81,7 @@ export function DailyInspirationCard({ colors }: Props) {
       </View>
 
       <Animated.View style={{ opacity: fadeAnim }}>
-        <Text style={styles.quoteText}>"{inspiration.text}"</Text>
+        <Text style={styles.quoteText}>&ldquo;{inspiration.text}&rdquo;</Text>
         <Text style={styles.sourceText}>{inspiration.source}</Text>
       </Animated.View>
 

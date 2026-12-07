@@ -17,7 +17,7 @@ import { usePrayerTimer } from '@/hooks/use-prayer-timer';
 import { savePrayerSession } from '@/services/prayer';
 import { PrayerSession } from '@/types/prayer';
 import { Spacing, Radius } from '@/constants/spacing';
-import { FontSize, FontWeight } from '@/constants/typography';//import { TavIcon } from '@/components/tav-icon';
+import { FontSize, FontWeight } from '@/constants/typography';
 import { DailyInspirationCard } from '@/components/daily-inspiration-card';
 import { WeeklyJourneyCard } from '@/components/weekly-journey-card';
 import { PrayerTimerSection } from '@/components/prayer-timer-section';
