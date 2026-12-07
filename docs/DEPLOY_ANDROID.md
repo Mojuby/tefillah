@@ -10,15 +10,26 @@ Rough timeline for a **new personal Play account**: about 1 day of setup, then *
 
 | Item | Status | Why it matters |
 |---|---|---|
-| Android package id `com.moju.tefillah` (in `app.json`) | **Confirm before the first upload** | It can never change once uploaded to Play. If you own a domain, use its reverse form (e.g. `com.yourdomain.tefillah`). |
-| In-app **delete account** | Not built yet | Play requires apps with account sign-up to offer account deletion in the app **and** via a web link. The Data safety form asks for that link. |
-| Public **privacy policy URL** | Missing | The policy currently only exists inside the app (`app/legal/[doc].tsx`). Play needs a public web URL. Note: `assets/legal/privacy-policy.html` actually contains the *Terms of Service*. |
+| Android package id `com.moju.tefillah` (in `app.json`) | Confirmed | It can never change once uploaded to Play. |
+| Web **account deletion** page | Done: `docs/delete-account.html` (needs GitHub Pages on, see below) | Play requires a web link where users can request deletion. |
+| In-app **delete account** | Not built yet | Play's policy also requires deletion to be possible from inside the app. Until it is, users are told to email you. |
+| Public **privacy policy URL** | Done: `docs/privacy.html` (needs GitHub Pages on) | Copied from the in-app policy in `app/legal/[doc].tsx`. If you change one, change the other. |
 | Supabase **Row Level Security** | Not in repo | The anon key ships inside the app and anyone can extract it. Only RLS stops one user reading another user's data. Check every table has RLS enabled in the Supabase dashboard. |
 | `assets/images/notification-icon.png` | Missing (being fixed separately) | The build fails without it. |
 
 Target API: Play requires new apps and updates to target Android 16 (API 36) since 31 Aug 2026. Expo SDK 54 already targets API 36, so nothing to change.
 
 ---
+
+### Public web pages (GitHub Pages)
+
+The `docs/` folder holds the public pages Play asks for. After this PR is merged, turn on Pages once: GitHub repo → **Settings → Pages** → Source **Deploy from a branch**, branch `main`, folder `/docs` → Save. A minute later these URLs work:
+
+- Privacy policy: https://mojuby.github.io/tefillah/privacy.html
+- Account deletion: https://mojuby.github.io/tefillah/delete-account.html
+- Terms: https://mojuby.github.io/tefillah/terms.html
+
+Deletion requests arrive by email at hello.prayerlife@gmail.com, and you must complete them within 30 days (delete the user in Supabase **Authentication → Users**, and their rows, if foreign keys don't cascade).
 
 ## 1. One-time tooling
 
@@ -100,7 +111,7 @@ eas submit --platform android --profile production --latest
 
 Do these under **Policy → App content** and **Grow → Store presence**. Play blocks review until all are green.
 
-- **Privacy policy URL.** Host the policy publicly. Quickest options: GitHub Pages (this repo is public), a Google Site, or a Notion public page. Paste the URL.
+- **Privacy policy URL.** `https://mojuby.github.io/tefillah/privacy.html`
 - **App access.** Login is required, so give reviewers a working test account (email + password) with some sample data.
 - **Ads.** No.
 - **Content rating.** Fill the IARC questionnaire honestly (no violence etc.; users can interact with each other via circles/nudges). Expect "Everyone" or "Teen".
@@ -111,7 +122,7 @@ Do these under **Policy → App content** and **Grow → Store presence**. Play 
   - App activity → **Other user-generated content / In-app actions** (prayer sessions, goals, circles, nudges).
   - Device or other IDs → **Device ID** (push notification token).
   - Purpose: App functionality, Account management.
-  - **Account deletion URL**: required (see blockers above).
+  - **Account deletion URL**: `https://mojuby.github.io/tefillah/delete-account.html`
 - **Government apps, Financial features, Health.** No. (Donations are a bank-transfer info screen; no in-app payment.)
 - **Store listing.** Short description (80 chars), full description, 512×512 icon, 1024×500 feature graphic, at least 2 phone screenshots.
 
