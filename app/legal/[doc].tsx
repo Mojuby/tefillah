@@ -45,7 +45,7 @@ const PRIVACY_POLICY_HTML = `<!DOCTYPE html>
   <p>This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our mobile application. Please read this policy carefully. If you disagree with its terms, please discontinue use of the app.</p>
 
   <h2>2. Who We Are</h2>
-  <p>Tefillah is operated as an independent mobile application based in Nigeria. For questions about this policy, contact us at: <a href="mailto:hello.prayerlife@gmail.com">hello.prayerlife@gmail.com</a></p>
+  <p>Tefillah is operated as an independent mobile application based in Nigeria. For questions about this policy, contact us at: <a href="mailto:hello.tefillah@gmail.com">hello.tefillah@gmail.com</a></p>
 
   <h2>3. Information We Collect</h2>
   <h3>3.1 Information You Provide Directly</h3>
@@ -107,16 +107,16 @@ const PRIVACY_POLICY_HTML = `<!DOCTYPE html>
   <p>If Tefillah is acquired or its assets transferred, your information may be transferred. We will notify you before your data becomes subject to a different privacy policy.</p>
 
   <h2>6. Data Retention</h2>
-  <p>We retain your personal information for as long as your account is active. You can delete your account at any time in the app under Me &rarr; Settings &rarr; Delete account, which immediately and permanently deletes your account, profile, prayer sessions, goals, reminders, circle memberships, nudges and push tokens (circles you own are transferred to the longest-standing member). You can also request deletion by contacting hello.prayerlife@gmail.com; we will process such requests within 30 days.</p>
+  <p>We retain your personal information for as long as your account is active. You can delete your account at any time in the app under Me &rarr; Settings &rarr; Delete account, which immediately and permanently deletes your account, profile, prayer sessions, goals, reminders, circle memberships, nudges and push tokens (circles you own are transferred to the longest-standing member). You can also request deletion by contacting hello.tefillah@gmail.com; we will process such requests within 30 days.</p>
 
   <h2>7. Data Security</h2>
   <p>We implement appropriate technical measures including encrypted data transmission (HTTPS/TLS), secure authentication, and row-level security on our database. No method of internet transmission is 100% secure.</p>
 
   <h2>8. Children's Privacy</h2>
-  <p>Tefillah is not directed at children under 13. We do not knowingly collect information from children under 13. Contact us at hello.prayerlife@gmail.com if you believe we may have done so.</p>
+  <p>Tefillah is not directed at children under 13. We do not knowingly collect information from children under 13. Contact us at hello.tefillah@gmail.com if you believe we may have done so.</p>
 
   <h2>9. Your Rights</h2>
-  <p>You may have the right to access, correct, delete, or port your personal data. Contact us at hello.prayerlife@gmail.com. We will respond within 30 days.</p>
+  <p>You may have the right to access, correct, delete, or port your personal data. Contact us at hello.tefillah@gmail.com. We will respond within 30 days.</p>
   <p><strong>Nigerian users:</strong> Your rights are governed by the Nigeria Data Protection Act 2023 (NDPA) and the Nigeria Data Protection Regulation (NDPR).</p>
   <p><strong>EEA/UK users:</strong> Your rights are governed by the GDPR or UK GDPR respectively.</p>
 
@@ -130,7 +130,7 @@ const PRIVACY_POLICY_HTML = `<!DOCTYPE html>
   <p>We will notify you of significant changes by updating the "Last Updated" date and, where appropriate, by in-app notification or email.</p>
 
   <h2>13. Contact Us</h2>
-  <p>Email: <a href="mailto:hello.prayerlife@gmail.com">hello.prayerlife@gmail.com</a><br/>App: Tefillah<br/>Location: Nigeria</p>
+  <p>Email: <a href="mailto:hello.tefillah@gmail.com">hello.tefillah@gmail.com</a><br/>App: Tefillah<br/>Location: Nigeria</p>
 </body>
 </html>`;
 
@@ -175,7 +175,7 @@ const TERMS_OF_SERVICE_HTML = `<!DOCTYPE html>
   <p>You must be at least 13 years of age to use Tefillah. If you are between 13 and 18, your parent or legal guardian must have reviewed and agreed to these Terms.</p>
 
   <h2>4. Account Registration</h2>
-  <p>You agree to provide accurate information, keep your credentials confidential, notify us promptly of any unauthorised access at hello.prayerlife@gmail.com, and be responsible for all activity under your account.</p>
+  <p>You agree to provide accurate information, keep your credentials confidential, notify us promptly of any unauthorised access at hello.tefillah@gmail.com, and be responsible for all activity under your account.</p>
 
   <h2>5. Acceptable Use</h2>
   <p>You must NOT:</p>
@@ -211,7 +211,7 @@ const TERMS_OF_SERVICE_HTML = `<!DOCTYPE html>
   <p>You agree to indemnify and hold harmless Tefillah and its operators from any claims, liabilities, damages, and expenses arising from your violation of these Terms or use of the app.</p>
 
   <h2>13. Termination</h2>
-  <p>We may suspend or terminate your account at any time for conduct that violates these Terms. You may delete your account at any time in the app under Me &rarr; Settings &rarr; Delete account, or by contacting hello.prayerlife@gmail.com.</p>
+  <p>We may suspend or terminate your account at any time for conduct that violates these Terms. You may delete your account at any time in the app under Me &rarr; Settings &rarr; Delete account, or by contacting hello.tefillah@gmail.com.</p>
 
   <h2>14. Changes to Terms</h2>
   <p>We may modify these Terms at any time. Your continued use of the app after changes take effect constitutes acceptance of the revised Terms.</p>
@@ -220,7 +220,7 @@ const TERMS_OF_SERVICE_HTML = `<!DOCTYPE html>
   <p>These Terms are governed by the laws of the Federal Republic of Nigeria. Any disputes shall be subject to the exclusive jurisdiction of the courts of Nigeria.</p>
 
   <h2>16. Contact Us</h2>
-  <p>Email: <a href="mailto:hello.prayerlife@gmail.com">hello.prayerlife@gmail.com</a><br/>App: Tefillah<br/>Location: Nigeria</p>
+  <p>Email: <a href="mailto:hello.tefillah@gmail.com">hello.tefillah@gmail.com</a><br/>App: Tefillah<br/>Location: Nigeria</p>
 </body>
 </html>`;
 
