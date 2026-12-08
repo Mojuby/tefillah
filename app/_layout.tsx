@@ -3,7 +3,9 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import { View, ActivityIndicator, Text } from 'react-native';
 import { useFonts } from 'expo-font';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
+import { useTheme } from '@/hooks/use-theme';
 import ThemeProvider from '@/components/theme-provider';
 import { FontAssets } from '@/constants/fonts';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -14,6 +16,7 @@ const PUBLIC_ROUTES = ['(auth)', 'index', 'join', 'reset-password', 'legal'];
 
 function RootNavigator() {
   const { session, loading } = useAuth();
+  const { scheme } = useTheme();
   // If a font fails to load, carry on with system fonts rather than block the app.
   const [fontsLoaded, fontError] = useFonts(FontAssets);
   const fontsReady = fontsLoaded || !!fontError;
@@ -45,21 +48,25 @@ function RootNavigator() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="index" />
-      <Stack.Screen name="(auth)" />
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="circle/[id]" />
-      <Stack.Screen name="join/[token]" />
-      <Stack.Screen name="reset-password" />
-      <Stack.Screen name="profile/edit" />
-      <Stack.Screen name="settings/index" />
-      <Stack.Screen name="settings/reminders/index" />
-      <Stack.Screen name="settings/reminders/new" />
-      <Stack.Screen name="settings/reminders/edit/[id]" />
-      <Stack.Screen name="donate" />
-      <Stack.Screen name="legal/[doc]" />
-    </Stack>
+    <>
+      {/* Status bar icons follow the app's theme (which can differ from the phone's). */}
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="circle/[id]" />
+        <Stack.Screen name="join/[token]" />
+        <Stack.Screen name="reset-password" />
+        <Stack.Screen name="profile/edit" />
+        <Stack.Screen name="settings/index" />
+        <Stack.Screen name="settings/reminders/index" />
+        <Stack.Screen name="settings/reminders/new" />
+        <Stack.Screen name="settings/reminders/edit/[id]" />
+        <Stack.Screen name="donate" />
+        <Stack.Screen name="legal/[doc]" />
+      </Stack>
+    </>
   );
 }
 

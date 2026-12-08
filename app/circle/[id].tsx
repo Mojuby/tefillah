@@ -20,6 +20,7 @@ import { buildInviteLink } from '@/utils/invite';
 import { ColorTokens } from '@/constants/colors';
 import { Spacing, Radius, Shadow, Layout } from '@/constants/spacing';
 import { FontSize, FontWeight } from '@/constants/typography';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 function getInitials(displayName: string | null): string {
   if (!displayName) return '??';
@@ -75,6 +76,7 @@ export default function CircleDetailScreen() {
   const router = useRouter();
   const { session } = useAuth();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const userId = session?.user?.id ?? '';
   const { circle, members, loading, error, refetch } = useCircleDetail(id, userId);
   const [nudgingUserId, setNudgingUserId] = useState<string | null>(null);
@@ -200,7 +202,7 @@ export default function CircleDetailScreen() {
         data={members}
         keyExtractor={(item) => item.user_id}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={refetch} tintColor={colors.primary} />}
-        contentContainerStyle={{ paddingHorizontal: Layout.screenPaddingH, paddingTop: Spacing.huge, paddingBottom: Spacing.xxxl }}
+        contentContainerStyle={{ paddingHorizontal: Layout.screenPaddingH, paddingTop: insets.top + Spacing.xl, paddingBottom: insets.bottom + Spacing.xxxl }}
         ListHeaderComponent={
           <View>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.lg }}>

@@ -5,21 +5,20 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Alert,
-  Modal,
   RefreshControl,
-  KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/app-text';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
 import { useCircles } from '@/hooks/use-circles';
+import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { createCircle } from '@/services/circle';
 import { CircleWithMemberCount } from '@/types/circle';
 import { ColorTokens } from '@/constants/colors';
 import { Spacing, Radius, Shadow, Layout } from '@/constants/spacing';
 import { FontSize, FontWeight } from '@/constants/typography';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 function CircleCard({ circle, onPress, colors }: { circle: CircleWithMemberCount; onPress: () => void; colors: ColorTokens }) {
   return (
@@ -40,6 +39,7 @@ export default function CircleScreen() {
   const router = useRouter();
   const { session } = useAuth();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const userId = session?.user?.id;
   const { circles, loading, refetch } = useCircles(userId);
   const { refetch: refetchSignal } = useLocalSearchParams<{ refetch?: string }>();
@@ -85,7 +85,7 @@ export default function CircleScreen() {
         data={circles}
         keyExtractor={(item) => item.id}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={refetch} tintColor={colors.primary} />}
-        contentContainerStyle={{ paddingHorizontal: Layout.screenPaddingH, paddingTop: Spacing.huge, paddingBottom: Spacing.xxxl }}
+        contentContainerStyle={{ paddingHorizontal: Layout.screenPaddingH, paddingTop: insets.top + Spacing.xl, paddingBottom: Spacing.xxxl }}
         ListHeaderComponent={
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.xl }}>
             <Text style={{ fontSize: FontSize.xxxl, fontWeight: FontWeight.bold, color: colors.text }}>My Circles</Text>
@@ -116,12 +116,7 @@ export default function CircleScreen() {
         )}
       />
 
-      <Modal visible={createModalVisible} animationType="slide" transparent onRequestClose={() => setCreateModalVisible(false)}>
-        <KeyboardAvoidingView
-          style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' }}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        >
-          <View style={{ backgroundColor: colors.surface, borderTopLeftRadius: Radius.xxl, borderTopRightRadius: Radius.xxl, padding: Spacing.xl, paddingBottom: Spacing.xxxl }}>
+      <BottomSheet visible={createModalVisible} onClose={() => { setCircleName(''); setCreateModalVisible(false); }}>
             <Text style={{ fontSize: FontSize.xl, fontWeight: FontWeight.bold, color: colors.text, marginBottom: Spacing.xl }}>New circle</Text>
             <TextInput
               style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.lg, paddingVertical: 14, fontSize: FontSize.md, marginBottom: Spacing.lg, color: colors.text, backgroundColor: colors.backgroundAlt }}
@@ -148,9 +143,7 @@ export default function CircleScreen() {
             >
               <Text style={{ color: colors.textSecondary, fontSize: FontSize.md }}>Cancel</Text>
             </TouchableOpacity>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
+      </BottomSheet>
     </View>
   );
 }

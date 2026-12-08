@@ -17,6 +17,7 @@ import { DEVICE_TIMEZONE } from '@/utils/date';
 import { ColorTokens } from '@/constants/colors';
 import { Spacing, Radius, Shadow, Layout } from '@/constants/spacing';
 import { FontSize, FontWeight } from '@/constants/typography';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 function getInitials(displayName: string | null, email: string | undefined): string {
   if (displayName) {
@@ -53,6 +54,7 @@ export default function MeScreen() {
   const router = useRouter();
   const { session, signOut } = useAuth();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const userId = session?.user?.id;
   const email = session?.user?.email;
 
@@ -85,7 +87,7 @@ export default function MeScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.background }}
-      contentContainerStyle={{ paddingHorizontal: Layout.screenPaddingH, paddingTop: Spacing.huge, paddingBottom: Spacing.xxxl }}
+      contentContainerStyle={{ paddingHorizontal: Layout.screenPaddingH, paddingTop: insets.top + Spacing.xl, paddingBottom: Spacing.xxxl }}
       showsVerticalScrollIndicator={false}
     >
       {/* Header */}

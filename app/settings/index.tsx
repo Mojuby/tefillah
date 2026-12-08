@@ -7,6 +7,7 @@ import { useTheme, ThemePreference } from '@/hooks/use-theme';
 import { ColorTokens } from '@/constants/colors';
 import { Spacing, Layout } from '@/constants/spacing';
 import { FontSize, FontWeight } from '@/constants/typography';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 function SettingsRow({ label, onPress, destructive, colors }: { label: string; onPress: () => void; destructive?: boolean; colors: ColorTokens }) {
   return (
@@ -45,6 +46,7 @@ export default function SettingsScreen() {
   const { signOut, deleteAccount } = useAuth();
   const [deleting, setDeleting] = useState(false);
   const { colors, preference, setTheme } = useTheme();
+  const insets = useSafeAreaInsets();
 
   const handleSignOut = async () => {
     Alert.alert('Sign out', 'Are you sure you want to sign out?', [
@@ -92,7 +94,7 @@ export default function SettingsScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.background }}
-      contentContainerStyle={{ paddingHorizontal: Layout.screenPaddingH, paddingTop: Spacing.huge, paddingBottom: Spacing.xxxl }}
+      contentContainerStyle={{ paddingHorizontal: Layout.screenPaddingH, paddingTop: insets.top + Spacing.xl, paddingBottom: insets.bottom + Spacing.xxxl }}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
@@ -129,7 +131,7 @@ export default function SettingsScreen() {
       <View style={{ marginBottom: Spacing.xl, borderTopWidth: 1, borderTopColor: colors.borderLight }}>
         <SettingsRow
           label="Contact support"
-          onPress={() => Linking.openURL('mailto:hello.prayerlife@gmail.com?subject=Tefillah%20Support')}
+          onPress={() => Linking.openURL('mailto:hello.prayerlife@gmail.com?subject=Tefillah%20Support').catch(() => Alert.alert('No email app', 'Email us at hello.prayerlife@gmail.com'))}
           colors={colors}
         />
       </View>

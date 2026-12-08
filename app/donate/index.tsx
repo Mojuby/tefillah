@@ -12,12 +12,14 @@ import { useTheme } from '@/hooks/use-theme';
 import { getPaystackPaymentUrl } from '@/lib/donation';
 import { Spacing, Radius, Layout } from '@/constants/spacing';
 import { FontSize, FontWeight } from '@/constants/typography';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const paymentUrl = getPaystackPaymentUrl();
 
 export default function DonateScreen() {
   const router = useRouter();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const [opening, setOpening] = useState(false);
 
   const handleDonate = async () => {
@@ -37,7 +39,7 @@ export default function DonateScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.background }}
-      contentContainerStyle={{ paddingHorizontal: Layout.screenPaddingH, paddingTop: Spacing.huge, paddingBottom: Spacing.xxxl }}
+      contentContainerStyle={{ paddingHorizontal: Layout.screenPaddingH, paddingTop: insets.top + Spacing.xl, paddingBottom: insets.bottom + Spacing.xxxl }}
     >
       <TouchableOpacity style={{ marginBottom: Spacing.lg }} onPress={() => router.back()}>
         <Text style={{ fontSize: FontSize.md, color: colors.textSecondary }}>← Back</Text>
