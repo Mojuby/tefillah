@@ -4,11 +4,10 @@ import {
   Modal,
   Pressable,
   FlatList,
-  Keyboard,
   Platform,
   useWindowDimensions,
-  type KeyboardEvent,
 } from 'react-native';
+import { KeyboardEvents } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Text, TextInput } from '@/components/ui/app-text';
@@ -191,7 +190,11 @@ export function SelectSheet<T extends SelectItem>({
   );
 }
 
-/** Height of the on-screen keyboard while `active`, else 0. */
+/**
+ * Height of the on-screen keyboard while `active`, else 0. Uses
+ * keyboard-controller's events, which also fire for keyboards shown over a
+ * Modal (edge-to-edge Android no longer resizes Modals for the keyboard).
+ */
 function useKeyboardHeight(active: boolean): number {
   const [height, setHeight] = useState(0);
   useEffect(() => {
@@ -199,10 +202,8 @@ function useKeyboardHeight(active: boolean): number {
       setHeight(0);
       return;
     }
-    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-    const show = Keyboard.addListener(showEvent, (e: KeyboardEvent) => setHeight(e.endCoordinates.height));
-    const hide = Keyboard.addListener(hideEvent, () => setHeight(0));
+    const show = KeyboardEvents.addListener('keyboardDidShow', (e) => setHeight(e.height));
+    const hide = KeyboardEvents.addListener('keyboardDidHide', () => setHeight(0));
     return () => {
       show.remove();
       hide.remove();

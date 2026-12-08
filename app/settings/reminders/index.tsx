@@ -18,11 +18,13 @@ import { cancelReminderNotifications, rescheduleReminder } from '@/utils/reminde
 import { Reminder, formatDaysSummary, formatTime } from '@/types/reminder';
 import { Spacing, Radius, Layout } from '@/constants/spacing';
 import { FontSize, FontWeight } from '@/constants/typography';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function RemindersScreen() {
   const router = useRouter();
   const { session } = useAuth();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const userId = session?.user?.id;
   const { reminders, loading, refetch } = useReminders(userId);
   const { status, requestPermissions } = useNotificationPermissions();
@@ -80,7 +82,7 @@ export default function RemindersScreen() {
       <FlatList
         data={localReminders}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ paddingHorizontal: Layout.screenPaddingH, paddingTop: Spacing.huge, paddingBottom: 100 }}
+        contentContainerStyle={{ paddingHorizontal: Layout.screenPaddingH, paddingTop: insets.top + Spacing.xl, paddingBottom: insets.bottom + 100 }}
         ListHeaderComponent={
           <View style={{ marginBottom: Spacing.xl }}>
             <TouchableOpacity style={{ marginBottom: Spacing.lg }} onPress={() => router.replace('/settings' as any)}>
@@ -122,7 +124,7 @@ export default function RemindersScreen() {
       />
 
       <TouchableOpacity
-        style={{ position: 'absolute', bottom: 32, left: Layout.screenPaddingH, right: Layout.screenPaddingH, backgroundColor: colors.primary, paddingVertical: 16, borderRadius: Radius.lg, alignItems: 'center' }}
+        style={{ position: 'absolute', bottom: insets.bottom + Spacing.xl, left: Layout.screenPaddingH, right: Layout.screenPaddingH, backgroundColor: colors.primary, paddingVertical: 16, borderRadius: Radius.lg, alignItems: 'center' }}
         onPress={() => router.push('/settings/reminders/new' as any)}
       >
         <Text style={{ color: colors.textOnPrimary, fontSize: FontSize.md, fontWeight: FontWeight.semibold }}>+ Add reminder</Text>

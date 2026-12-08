@@ -13,6 +13,7 @@ import { useWeeklyPrayerData, DayData } from '@/hooks/use-weekly-prayer-data';
 import { ColorTokens } from '@/constants/colors';
 import { Spacing, Radius, Shadow, Layout } from '@/constants/spacing';
 import { FontSize, FontWeight, TextStyle } from '@/constants/typography';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MAX_BAR_WIDTH = 200;
 
@@ -56,6 +57,7 @@ function SummaryCard({ value, label, colors }: { value: string | number; label: 
 export default function DashboardScreen() {
   const { session } = useAuth();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const userId = session?.user?.id;
   const { profile } = useProfile(userId);
   const { days, summary, loading, error, refetch } = useWeeklyPrayerData(userId, 0, profile?.timezone ?? DEVICE_TIMEZONE);
@@ -65,7 +67,7 @@ export default function DashboardScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.background }}
-      contentContainerStyle={{ paddingHorizontal: Layout.screenPaddingH, paddingTop: Spacing.huge, paddingBottom: Spacing.xxxl }}
+      contentContainerStyle={{ paddingHorizontal: Layout.screenPaddingH, paddingTop: insets.top + Spacing.xl, paddingBottom: Spacing.xxxl }}
       showsVerticalScrollIndicator={false}
     >
       <Text style={{ ...TextStyle.title, color: colors.text, marginBottom: Spacing.xl }}>This week</Text>

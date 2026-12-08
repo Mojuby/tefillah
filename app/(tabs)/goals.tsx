@@ -5,9 +5,6 @@ import {
   ActivityIndicator,
   Alert,
   ScrollView,
-  Modal,
-  KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/app-text';
 import { useFocusEffect } from 'expo-router';
@@ -18,10 +15,12 @@ import { useProfile } from '@/hooks/use-profile';
 import { DEVICE_TIMEZONE } from '@/utils/date';
 import { useGoal } from '@/hooks/use-goal';
 import { upsertGoal } from '@/services/goal';
+import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { GoalProgress } from '@/types/goal';
 import { ColorTokens } from '@/constants/colors';
 import { Spacing, Radius, Shadow, Layout } from '@/constants/spacing';
 import { FontSize, FontWeight } from '@/constants/typography';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const OUTER_RADIUS = 100;
 const INNER_RADIUS = 68;
@@ -95,9 +94,7 @@ function SetGoalModal({ visible, initialDailyMinutes, initialWeeklyDays, onSave,
   const inputStyle = { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.lg, paddingVertical: 14, fontSize: FontSize.md, marginBottom: Spacing.md, color: colors.text, backgroundColor: colors.backgroundAlt };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <View style={{ backgroundColor: colors.surface, borderTopLeftRadius: Radius.xxl, borderTopRightRadius: Radius.xxl, padding: Spacing.xl, paddingBottom: Spacing.xxxl }}>
+    <BottomSheet visible={visible} onClose={onClose}>
           <Text style={{ fontSize: FontSize.xl, fontWeight: FontWeight.bold, color: colors.text, marginBottom: Spacing.xl }}>Set your goal</Text>
           <Text style={{ fontSize: FontSize.sm, fontWeight: FontWeight.semibold, color: colors.textSecondary, marginBottom: 6 }}>Daily prayer goal (minutes)</Text>
           <TextInput style={inputStyle} value={daily} onChangeText={setDaily} keyboardType="numeric" maxLength={3} placeholderTextColor={colors.textTertiary} />
@@ -109,15 +106,14 @@ function SetGoalModal({ visible, initialDailyMinutes, initialWeeklyDays, onSave,
           <TouchableOpacity style={{ paddingVertical: 12, alignItems: 'center' }} onPress={onClose}>
             <Text style={{ fontSize: FontSize.md, color: colors.textSecondary }}>Cancel</Text>
           </TouchableOpacity>
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
+    </BottomSheet>
   );
 }
 
 export default function GoalsScreen() {
   const { session } = useAuth();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const userId = session?.user?.id;
   const { profile } = useProfile(userId);
   const timezone = profile?.timezone ?? DEVICE_TIMEZONE;
@@ -140,7 +136,7 @@ export default function GoalsScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.background }}
-      contentContainerStyle={{ paddingHorizontal: Layout.screenPaddingH, paddingTop: Spacing.huge, paddingBottom: Spacing.xxxl }}
+      contentContainerStyle={{ paddingHorizontal: Layout.screenPaddingH, paddingTop: insets.top + Spacing.xl, paddingBottom: Spacing.xxxl }}
       showsVerticalScrollIndicator={false}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.xxxl }}>

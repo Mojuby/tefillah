@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
   View,
   TouchableOpacity,
-  ScrollView,
   Switch,
   ActivityIndicator,
   Alert,
@@ -10,14 +9,15 @@ import {
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/app-text';
 import { useRouter } from 'expo-router';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { FormScreen } from '@/components/ui/form-screen';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
 import { useProfile } from '@/hooks/use-profile';
 import { createReminder } from '@/services/prayer-reminders';
 import { scheduleReminderNotifications } from '@/utils/reminder-scheduler';
 import { DAY_LABELS } from '@/types/reminder';
-import { Spacing, Radius, Layout } from '@/constants/spacing';
+import { Spacing, Radius } from '@/constants/spacing';
 import { FontSize, FontWeight } from '@/constants/typography';
 
 const ALL_DAYS = [1, 2, 3, 4, 5, 6, 7];
@@ -35,6 +35,22 @@ export default function NewReminderScreen() {
   const [saving, setSaving] = useState(false);
   const [time, setTime] = useState(() => { const d = new Date(); d.setHours(7, 0, 0, 0); return d; });
   const [showTimePicker, setShowTimePicker] = useState(false);
+
+  // On Android, open the system clock dialog directly. Rendering the picker
+  // component inline there can reopen the dialog or drop the chosen time.
+  const openTimePicker = () => {
+    if (Platform.OS === 'android') {
+      DateTimePickerAndroid.open({
+        value: time,
+        mode: 'time',
+        onChange: (event, selected) => {
+          if (event.type === 'set' && selected) setTime(selected);
+        },
+      });
+    } else {
+      setShowTimePicker(true);
+    }
+  };
 
   const toggleDay = (day: number) => {
     setSelectedDays((prev) => prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]);
@@ -71,11 +87,7 @@ export default function NewReminderScreen() {
   };
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: colors.background }}
-      contentContainerStyle={{ paddingHorizontal: Layout.screenPaddingH, paddingTop: Spacing.huge, paddingBottom: Spacing.xxxl }}
-      keyboardShouldPersistTaps="handled"
-    >
+    <FormScreen>
       <TouchableOpacity style={{ marginBottom: Spacing.lg }} onPress={() => router.back()}>
         <Text style={{ fontSize: FontSize.md, color: colors.textSecondary }}>← Back</Text>
       </TouchableOpacity>
@@ -86,19 +98,18 @@ export default function NewReminderScreen() {
       <TextInput style={inputStyle} placeholder="Time to pray" placeholderTextColor={colors.textTertiary} value={title} onChangeText={setTitle} maxLength={50} autoCapitalize="sentences" />
 
       <Text style={{ fontSize: FontSize.sm, fontWeight: FontWeight.semibold, color: colors.textSecondary, marginBottom: 6, marginTop: Spacing.sm }}>Time</Text>
-      <TouchableOpacity style={inputStyle} onPress={() => setShowTimePicker(true)}>
+      <TouchableOpacity style={inputStyle} onPress={openTimePicker}>
         <Text style={{ fontSize: FontSize.md, color: colors.text }}>
           {time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
         </Text>
       </TouchableOpacity>
 
-      {showTimePicker && (
+      {Platform.OS === 'ios' && showTimePicker && (
         <DateTimePicker
           value={time}
           mode="time"
-          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-          onChange={(event: any, selected?: Date) => {
-            if (Platform.OS === 'android') setShowTimePicker(false);
+          display="spinner"
+          onChange={(_event, selected?: Date) => {
             if (selected) setTime(selected);
           }}
         />
@@ -139,6 +150,6 @@ export default function NewReminderScreen() {
       >
         {saving ? <ActivityIndicator color={colors.textOnPrimary} /> : <Text style={{ color: colors.textOnPrimary, fontSize: FontSize.md, fontWeight: FontWeight.semibold }}>Save reminder</Text>}
       </TouchableOpacity>
-    </ScrollView>
+    </FormScreen>
   );
 }

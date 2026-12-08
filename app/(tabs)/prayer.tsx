@@ -6,7 +6,6 @@ import {
   ScrollView,
   Animated,
   Alert,
-  StatusBar,
 } from 'react-native';
 import { Text } from '@/components/ui/app-text';
 import { useRouter } from 'expo-router';
@@ -15,6 +14,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useProfile } from '@/hooks/use-profile';
 import { DEVICE_TIMEZONE } from '@/utils/date';
 import { useTheme } from '@/hooks/use-theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePrayerTimer } from '@/hooks/use-prayer-timer';
 import { savePrayerSession } from '@/services/prayer';
 import { PrayerSession } from '@/types/prayer';
@@ -48,7 +48,8 @@ function getSubtext(screenState: ScreenState): string {
 export default function PrayerScreen() {
   const router = useRouter();
   const { session } = useAuth();
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const userId = session?.user?.id;
   const { profile } = useProfile(userId);
   const displayName = profile?.display_name ?? null;
@@ -134,14 +135,10 @@ export default function PrayerScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <StatusBar
-        barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'}
-        backgroundColor={colors.background}
-      />
 
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + Spacing.xl }]}
         showsVerticalScrollIndicator={true}
       >
         {/* Header */}
@@ -253,7 +250,6 @@ function makeStyles(colors: ReturnType<typeof useTheme>['colors']) {
     root: { flex: 1 },
     scroll: { flex: 1 },
     content: {
-      paddingTop: 56,
       paddingBottom: 32,
     },
     header: {
