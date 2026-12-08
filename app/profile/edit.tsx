@@ -37,7 +37,7 @@ export default function EditProfileScreen() {
   const derivedTimezone = locationTimezone(location);
   const nameIsLocked = daysUntilNameChange > 0;
 
-  const handleSave = async () => {
+  const save = async () => {
     if (!userId) return;
     if (displayName.trim().length === 0) { Alert.alert('Missing name', 'Please enter a display name.'); return; }
     const locError = location.countryCode ? locationError(location) : null;
@@ -59,6 +59,21 @@ export default function EditProfileScreen() {
     if (error) { Alert.alert('Failed to save', error); return; }
     await refetch();
     router.back();
+  };
+
+  // Warn before a name change: the name then locks for 14 days.
+  const handleSave = () => {
+    const trimmedName = displayName.trim();
+    const nameChanged = trimmedName.length > 0 && trimmedName !== (profile?.display_name ?? '');
+    if (!nameChanged) { save(); return; }
+    Alert.alert(
+      'Change your name?',
+      `Your name will be "${trimmedName}". After this you won't be able to change it again for 14 days.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Change name', onPress: () => { save(); } },
+      ],
+    );
   };
 
   const inputStyle = {
@@ -101,6 +116,11 @@ export default function EditProfileScreen() {
         maxLength={50}
         editable={!nameIsLocked}
       />
+      {!nameIsLocked && (
+        <Text style={{ fontSize: FontSize.sm, color: colors.textTertiary, marginBottom: Spacing.md, marginTop: 4 }}>
+          You can change your name once every 14 days.
+        </Text>
+      )}
       {nameIsLocked && (
         <Text style={{ fontSize: FontSize.sm, color: colors.textTertiary, marginBottom: Spacing.md, marginTop: 4 }}>
           🔒 You can change your name again in {daysUntilNameChange} day{daysUntilNameChange === 1 ? '' : 's'}.

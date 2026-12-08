@@ -22,6 +22,7 @@ import { Spacing, Radius } from '@/constants/spacing';
 import { FontSize, FontWeight } from '@/constants/typography';
 import { DailyInspirationCard } from '@/components/daily-inspiration-card';
 import { WeeklyJourneyCard } from '@/components/weekly-journey-card';
+import { useWeeklyPrayerData } from '@/hooks/use-weekly-prayer-data';
 import { PrayerTimerSection } from '@/components/prayer-timer-section';
 import { RecentSessionsPreview } from '@/components/recent-sessions-preview';
 
@@ -61,6 +62,8 @@ export default function PrayerScreen() {
   const [lastSession, setLastSession] = useState<PrayerSession | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshSessions, setRefreshSessions] = useState(0);
+  const { days: weekDays, summary: weekSummary } = useWeeklyPrayerData(userId, refreshSessions, timezone);
+  const prayedToday = weekDays.some((d) => d.isToday && d.minutes > 0);
 
   // Entrance animations
   const headerAnim = useRef(new Animated.Value(0)).current;
@@ -209,6 +212,8 @@ export default function PrayerScreen() {
               onStop={handleStop}
               onReset={handleReset}
               lastSessionDuration={lastSession?.duration}
+              prayedToday={prayedToday}
+              streak={weekSummary.currentStreak}
             />
           </View>
 

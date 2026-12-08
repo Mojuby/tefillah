@@ -21,6 +21,9 @@ interface Props {
   onStop: () => void;
   onReset: () => void;
   lastSessionDuration?: number;
+  /** Whether the person has already prayed today, and their streak in days. */
+  prayedToday?: boolean;
+  streak?: number;
 }
 
 function formatElapsed(seconds: number): string {
@@ -51,6 +54,8 @@ export function PrayerTimerSection({
   onStop,
   onReset,
   lastSessionDuration,
+  prayedToday = false,
+  streak = 0,
 }: Props) {
   const pulseAnim = useRef(new Animated.Value(1)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -121,9 +126,20 @@ export function PrayerTimerSection({
 
       <View style={styles.buttonContainer}>
         {screenState === 'idle' && (
-          <TouchableOpacity style={styles.startButton} onPress={onStart}>
-            <Text style={styles.startButtonText}>Enter your inner room</Text>
-          </TouchableOpacity>
+          <>
+            <TouchableOpacity style={styles.startButton} onPress={onStart}>
+              <Text style={styles.startButtonText}>{prayedToday ? 'Keep the fire burning' : 'Start praying'}</Text>
+            </TouchableOpacity>
+            <Text style={styles.hint}>
+              {prayedToday
+                ? streak > 1
+                  ? `You've prayed today, ${streak} days in a row. Come back any time.`
+                  : "You've prayed today. Come back any time."
+                : streak > 0
+                  ? `Pray today to keep your ${streak}-day streak alight.`
+                  : 'Go into your room, close the door, and pray.'}
+            </Text>
+          </>
         )}
         {screenState === 'running' && (
           <TouchableOpacity style={[styles.stopButton, saving && styles.disabledButton]} onPress={onStop} disabled={saving}>
@@ -206,5 +222,11 @@ function makeStyles(colors: ThemeColors) {
       fontWeight: FontWeight.semibold,
     },
     disabledButton: { opacity: 0.6 },
+    hint: {
+      textAlign: 'center',
+      fontSize: FontSize.sm,
+      color: colors.textSecondary,
+      marginTop: Spacing.sm,
+    },
   });
 }
