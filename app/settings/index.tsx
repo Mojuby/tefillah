@@ -134,7 +134,7 @@ export default function SettingsScreen() {
       <View style={{ marginBottom: Spacing.xl, borderTopWidth: 1, borderTopColor: colors.borderLight }}>
         <SettingsRow
           label="Contact support"
-          onPress={() => Linking.openURL('mailto:hello.prayerlife@gmail.com?subject=Tefillah%20Support').catch(() => Alert.alert('No email app', 'Email us at hello.prayerlife@gmail.com'))}
+          onPress={() => Linking.openURL('mailto:hello.tefillah@gmail.com?subject=Tefillah%20Support').catch(() => Alert.alert('No email app', 'Email us at hello.tefillah@gmail.com'))}
           colors={colors}
         />
       </View>

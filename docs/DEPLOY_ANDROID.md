@@ -29,7 +29,7 @@ The `docs/` folder holds the public pages Play asks for. After this PR is merged
 - Account deletion: https://mojuby.github.io/tefillah/delete-account.html
 - Terms: https://mojuby.github.io/tefillah/terms.html
 
-Most users will delete their account in the app. Email requests to hello.prayerlife@gmail.com (from people who uninstalled) must be completed within 30 days: delete the user in Supabase **Authentication → Users**; their rows cascade.
+Most users will delete their account in the app. Email requests to hello.tefillah@gmail.com (from people who uninstalled) must be completed within 30 days: delete the user in Supabase **Authentication → Users**; their rows cascade.
 
 `docs/join.html` (from the app-fixes PR) also lives here and serves https invite links.
 
