@@ -1,12 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  View,
-  TouchableOpacity,
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-} from 'react-native';
+import { View, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import * as Linking from 'expo-linking';
 import { Text, TextInput } from '@/components/ui/app-text';
 import { useRouter } from 'expo-router';
@@ -14,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
 import { parseAuthRedirect } from '@/utils/auth-redirect';
+import { FormScreen } from '@/components/ui/form-screen';
 import { Spacing, Radius, Layout } from '@/constants/spacing';
 import { FontSize, FontWeight } from '@/constants/typography';
 
@@ -127,10 +121,7 @@ export default function ResetPasswordScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1, justifyContent: 'center', paddingHorizontal: Layout.screenPaddingH, backgroundColor: colors.background }}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
+    <FormScreen centered>
       <Text style={{ fontSize: FontSize.xxxl, fontWeight: FontWeight.bold, color: colors.text, marginBottom: Spacing.xxl }}>
         Set a new password
       </Text>
@@ -161,6 +152,6 @@ export default function ResetPasswordScreen() {
           ? <ActivityIndicator color={colors.textOnPrimary} />
           : <Text style={{ color: colors.textOnPrimary, fontSize: FontSize.md, fontWeight: FontWeight.semibold }}>Save password</Text>}
       </TouchableOpacity>
-    </KeyboardAvoidingView>
+    </FormScreen>
   );
 }

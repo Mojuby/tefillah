@@ -1,142 +1,85 @@
 import { useState } from 'react';
-import {
-  View,
-  TouchableOpacity,
-  StyleSheet,
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-} from 'react-native';
-import { Text, TextInput } from '@/components/ui/app-text';
+import { TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
+import { Text } from '@/components/ui/app-text';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/use-auth';
+import { useTheme } from '@/hooks/use-theme';
+import { FormScreen } from '@/components/ui/form-screen';
+import { FormInput } from '@/components/ui/form-input';
+import { Spacing, Radius } from '@/constants/spacing';
+import { FontSize, FontWeight } from '@/constants/typography';
 
+// Previously this screen used hard-coded black/grey styles with no theme, so in
+// dark mode the title and typed email were near-invisible on the dark background.
 export default function ForgotPasswordScreen() {
   const router = useRouter();
   const { resetPassword } = useAuth();
+  const { colors } = useTheme();
 
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
 
+  const goToLogin = () => router.replace('/(auth)/login');
+
   const handleReset = async () => {
-    if (!email) {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
       Alert.alert('Missing email', 'Please enter your email address.');
       return;
     }
-
     setLoading(true);
-    const { error } = await resetPassword(email);
+    const { error } = await resetPassword(trimmedEmail);
     setLoading(false);
-
     if (error) {
       Alert.alert('Reset failed', error.message);
       return;
     }
-
     setSent(true);
   };
 
+  const title = { fontSize: FontSize.xxxl, fontWeight: FontWeight.bold, color: colors.text, marginBottom: Spacing.sm } as const;
+  const subtitle = { fontSize: FontSize.md, color: colors.textSecondary, marginBottom: Spacing.xxl, lineHeight: 22 } as const;
+  const button = { backgroundColor: colors.primary, paddingVertical: 16, borderRadius: Radius.md, alignItems: 'center', marginTop: Spacing.sm, marginBottom: Spacing.lg } as const;
+  const buttonText = { color: colors.textOnPrimary, fontSize: FontSize.md, fontWeight: FontWeight.semibold } as const;
+
   if (sent) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.title}>Check your email</Text>
-        <Text style={styles.subtitle}>
-          We sent a password reset link to {email}
-        </Text>
-        <TouchableOpacity
-          style={styles.primaryButton}
-          onPress={() => router.replace('/(auth)/login')}
-        >
-          <Text style={styles.primaryButtonText}>Back to sign in</Text>
+      <FormScreen centered>
+        <Text style={title}>Check your email</Text>
+        <Text style={subtitle}>We sent a password reset link to {email.trim()}</Text>
+        <TouchableOpacity style={button} onPress={goToLogin}>
+          <Text style={buttonText}>Back to sign in</Text>
         </TouchableOpacity>
-      </View>
+      </FormScreen>
     );
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <Text style={styles.title}>Reset password</Text>
-      <Text style={styles.subtitle}>
-        Enter your email and we&apos;ll send you a reset link.
-      </Text>
+    <FormScreen centered>
+      <Text style={title}>Reset password</Text>
+      <Text style={subtitle}>Enter your email and we&apos;ll send you a reset link.</Text>
 
-      <TextInput
-        style={styles.input}
+      <FormInput
         placeholder="Email"
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
         autoCapitalize="none"
+        autoCorrect={false}
         autoComplete="email"
+        textContentType="emailAddress"
+        returnKeyType="send"
+        onSubmitEditing={handleReset}
       />
 
-      <TouchableOpacity
-        style={[styles.primaryButton, loading && styles.disabledButton]}
-        onPress={handleReset}
-        disabled={loading}
-      >
-        {loading
-          ? <ActivityIndicator color="#fff" />
-          : <Text style={styles.primaryButtonText}>Send reset link</Text>
-        }
+      <TouchableOpacity style={[button, loading && { opacity: 0.6 }]} onPress={handleReset} disabled={loading}>
+        {loading ? <ActivityIndicator color={colors.textOnPrimary} /> : <Text style={buttonText}>Send reset link</Text>}
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => router.back()}>
-        <Text style={styles.linkText}>Back to sign in</Text>
+      <TouchableOpacity onPress={() => (router.canGoBack() ? router.back() : goToLogin())} hitSlop={8}>
+        <Text style={{ color: colors.textSecondary, fontSize: FontSize.sm, textAlign: 'center' }}>Back to sign in</Text>
       </TouchableOpacity>
-    </KeyboardAvoidingView>
+    </FormScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: 24,
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#666',
-    marginBottom: 32,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 16,
-    marginBottom: 12,
-  },
-  primaryButton: {
-    backgroundColor: '#000',
-    paddingVertical: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginBottom: 16,
-    marginTop: 12,
-  },
-  disabledButton: {
-    opacity: 0.6,
-  },
-  primaryButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  linkText: {
-    color: '#666',
-    fontSize: 14,
-    textAlign: 'center',
-  },
-});
