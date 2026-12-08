@@ -67,11 +67,11 @@ export interface ColorTokens {
 }
 
 export const LightColors: ColorTokens = {
-  background:          Palette.water50,
+  background:          Palette.white,
   backgroundAlt:       Palette.white,
-  backgroundSecondary: Palette.water100,
+  backgroundSecondary: '#F3F7F6',
   surface:             Palette.white,
-  surfaceAlt:          Palette.water100,
+  surfaceAlt:          '#F3F7F6',
 
   primary:             Palette.water500,
   primaryLight:        Palette.water150,
@@ -80,14 +80,14 @@ export const LightColors: ColorTokens = {
   accent:              Palette.lamplight,
   accentLight:         Palette.sand100,
 
-  text:                Palette.water900,
+  text:                '#0B2427',
   textSecondary:       Palette.slate500,
   textTertiary:        Palette.slate600,
   textOnPrimary:       Palette.white,
   timerText:           Palette.water900,
 
-  border:              Palette.water200,
-  borderLight:         Palette.water100,
+  border:              '#DCE6E4',
+  borderLight:         '#EDF2F1',
 
   shadow:              Palette.water800,
 
@@ -96,7 +96,7 @@ export const LightColors: ColorTokens = {
   warning:             Palette.warning,
 
   tabBar:              Palette.white,
-  tabBarBorder:        Palette.water200,
+  tabBarBorder:        '#EDF2F1',
   tabBarActive:        Palette.water500,
   tabBarInactive:      Palette.slate600,
 };

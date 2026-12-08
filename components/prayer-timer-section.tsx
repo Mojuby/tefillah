@@ -7,6 +7,8 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { Text } from '@/components/ui/app-text';
+import { Measured } from '@/components/ui/measured';
+import { InnerRoomScene, INNER_ROOM_DOOR } from '@/components/illustrations';
 import { ThemeColors, Spacing, Radius, FontSize, FontWeight } from '@/constants/theme';
 
 interface Props {
@@ -19,6 +21,9 @@ interface Props {
   onStop: () => void;
   onReset: () => void;
   lastSessionDuration?: number;
+  /** Whether the person has already prayed today, and their streak in days. */
+  prayedToday?: boolean;
+  streak?: number;
 }
 
 function formatElapsed(seconds: number): string {
@@ -49,6 +54,8 @@ export function PrayerTimerSection({
   onStop,
   onReset,
   lastSessionDuration,
+  prayedToday = false,
+  streak = 0,
 }: Props) {
   const pulseAnim = useRef(new Animated.Value(1)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -85,64 +92,63 @@ export function PrayerTimerSection({
   }, [isRunning, pulseAnim]);
 
   const styles = makeStyles(colors);
+  const label = screenState === 'running' ? 'In prayer' : screenState === 'summary' ? 'Session saved' : 'Ready when you are';
 
   return (
     <Animated.View style={[styles.container, { opacity: fadeAnim }]}>
-      {/* Timer display */}
-      <Animated.View
-        style={[styles.timerRing, { transform: [{ scale: pulseAnim }] }]}
-      >
-        <View
-          style={[
-            styles.timerRingInner,
-            isRunning && { borderColor: colors.primary },
-          ]}
-        >
-          <Text style={styles.timerText}>{formatElapsed(elapsed)}</Text>
-          <Text style={styles.timerLabel}>
-            {screenState === 'running'
-              ? 'In prayer'
-              : screenState === 'summary'
-              ? 'Session saved'
-              : 'Ready'}
-          </Text>
-        </View>
-      </Animated.View>
+      {/* The inner room: "go into your room, close the door and pray" (Matthew 6:6).
+          The timer sits in the doorway. */}
+      <Measured style={styles.hero}>
+        {(w) => {
+          const h = Math.round((w * 300) / 360);
+          const doorTop = h * INNER_ROOM_DOOR.top;
+          const doorLeft = w * INNER_ROOM_DOOR.left;
+          const doorWidth = w * (INNER_ROOM_DOOR.right - INNER_ROOM_DOOR.left);
+          return (
+            <View style={{ width: w, height: h }}>
+              <InnerRoomScene width={w} height={h} glowing={isRunning} />
+              <Animated.View
+                style={{ position: 'absolute', top: doorTop + h * 0.13, left: doorLeft, width: doorWidth, alignItems: 'center', transform: [{ scale: pulseAnim }] }}
+              >
+                <Text style={styles.timerText}>{formatElapsed(elapsed)}</Text>
+                <Text style={styles.timerLabel}>{label}</Text>
+              </Animated.View>
+            </View>
+          );
+        }}
+      </Measured>
 
-      {/* Summary */}
       {screenState === 'summary' && lastSessionDuration !== undefined && (
         <View style={styles.summaryBadge}>
-          <Text style={styles.summaryText}>
-            {formatDuration(lastSessionDuration)} of prayer recorded
-          </Text>
+          <Text style={styles.summaryText}>{formatDuration(lastSessionDuration)} of prayer recorded</Text>
         </View>
       )}
 
-      {/* Action button */}
       <View style={styles.buttonContainer}>
         {screenState === 'idle' && (
-          <TouchableOpacity style={styles.startButton} onPress={onStart}>
-            <Text style={styles.startButtonText}>Begin Prayer</Text>
-          </TouchableOpacity>
+          <>
+            <TouchableOpacity style={styles.startButton} onPress={onStart}>
+              <Text style={styles.startButtonText}>{prayedToday ? 'Keep the fire burning' : 'Start praying'}</Text>
+            </TouchableOpacity>
+            <Text style={styles.hint}>
+              {prayedToday
+                ? streak > 1
+                  ? `You've prayed today, ${streak} days in a row. Come back any time.`
+                  : "You've prayed today. Come back any time."
+                : streak > 0
+                  ? `Pray today to keep your ${streak}-day streak alight.`
+                  : 'Go into your room, close the door, and pray.'}
+            </Text>
+          </>
         )}
-
         {screenState === 'running' && (
-          <TouchableOpacity
-            style={[styles.stopButton, saving && styles.disabledButton]}
-            onPress={onStop}
-            disabled={saving}
-          >
-            {saving ? (
-              <ActivityIndicator color={colors.textOnPrimary} />
-            ) : (
-              <Text style={styles.stopButtonText}>Complete & Save</Text>
-            )}
+          <TouchableOpacity style={[styles.stopButton, saving && styles.disabledButton]} onPress={onStop} disabled={saving}>
+            {saving ? <ActivityIndicator color={colors.primary} /> : <Text style={styles.stopButtonText}>Amen, finish and save</Text>}
           </TouchableOpacity>
         )}
-
         {screenState === 'summary' && (
           <TouchableOpacity style={styles.startButton} onPress={onReset}>
-            <Text style={styles.startButtonText}>Pray Again</Text>
+            <Text style={styles.startButtonText}>Pray again</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -153,44 +159,31 @@ export function PrayerTimerSection({
 function makeStyles(colors: ThemeColors) {
   return StyleSheet.create({
     container: {
-      alignItems: 'center',
-      paddingVertical: Spacing.xl,
       paddingHorizontal: Spacing.lg,
     },
-    timerRing: {
-      marginBottom: Spacing.xl,
-    },
-    timerRingInner: {
-      width: 180,
-      height: 180,
-      borderRadius: 90,
-      borderWidth: 2,
-      borderColor: colors.borderLight,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: colors.surface,
-      shadowColor: colors.shadow,
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.1,
-      shadowRadius: 8,
-      elevation: 3,
+    hero: {
+      borderRadius: Radius.xxl,
+      overflow: 'hidden',
+      marginBottom: Spacing.lg,
+      backgroundColor: '#0F4C55',
     },
     timerText: {
-      fontSize: 38,
+      fontSize: 40,
       fontWeight: FontWeight.bold,
-      color: colors.timerText,
+      color: '#0A363D',
       fontVariant: ['tabular-nums'] as any,
-      letterSpacing: 1,
+      letterSpacing: 0.5,
     },
     timerLabel: {
       fontSize: FontSize.xs,
-      color: colors.textTertiary,
-      marginTop: 4,
-      textTransform: 'uppercase',
-      letterSpacing: 1,
+      color: '#0A363D',
+      opacity: 0.75,
+      marginTop: 2,
+      fontWeight: FontWeight.semibold,
     },
     summaryBadge: {
-      backgroundColor: colors.primaryDark,
+      alignSelf: 'center',
+      backgroundColor: colors.accentLight,
       paddingHorizontal: Spacing.md,
       paddingVertical: Spacing.sm,
       borderRadius: Radius.full,
@@ -198,8 +191,8 @@ function makeStyles(colors: ThemeColors) {
     },
     summaryText: {
       fontSize: FontSize.sm,
-      color: colors.textOnPrimary,
-      fontWeight: FontWeight.medium,
+      color: colors.text,
+      fontWeight: FontWeight.semibold,
     },
     buttonContainer: {
       width: '100%',
@@ -207,24 +200,18 @@ function makeStyles(colors: ThemeColors) {
     startButton: {
       backgroundColor: colors.primary,
       paddingVertical: 18,
-      borderRadius: Radius.xl,
+      borderRadius: Radius.full,
       alignItems: 'center',
-      shadowColor: colors.primaryDark,
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.15,
-      shadowRadius: 6,
-      elevation: 3,
     },
     startButtonText: {
       color: colors.textOnPrimary,
       fontSize: FontSize.lg,
       fontWeight: FontWeight.semibold,
-      letterSpacing: 0.3,
     },
     stopButton: {
       backgroundColor: colors.surface,
       paddingVertical: 18,
-      borderRadius: Radius.xl,
+      borderRadius: Radius.full,
       alignItems: 'center',
       borderWidth: 1.5,
       borderColor: colors.primary,
@@ -235,5 +222,11 @@ function makeStyles(colors: ThemeColors) {
       fontWeight: FontWeight.semibold,
     },
     disabledButton: { opacity: 0.6 },
+    hint: {
+      textAlign: 'center',
+      fontSize: FontSize.sm,
+      color: colors.textSecondary,
+      marginTop: Spacing.sm,
+    },
   });
 }

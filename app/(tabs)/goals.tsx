@@ -16,6 +16,8 @@ import { DEVICE_TIMEZONE } from '@/utils/date';
 import { useGoal } from '@/hooks/use-goal';
 import { upsertGoal } from '@/services/goal';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
+import { Measured } from '@/components/ui/measured';
+import { PathScene } from '@/components/illustrations';
 import { GoalProgress } from '@/types/goal';
 import { ColorTokens } from '@/constants/colors';
 import { Spacing, Radius, Shadow, Layout } from '@/constants/spacing';
@@ -44,7 +46,7 @@ function ProgressRings({ progress, colors }: { progress: GoalProgress; colors: C
         <Circle cx={CENTER} cy={CENTER} r={OUTER_RADIUS} stroke={colors.borderLight} strokeWidth={STROKE_WIDTH} fill="none" />
         <Circle cx={CENTER} cy={CENTER} r={OUTER_RADIUS} stroke={progress.weeklyComplete ? colors.success : colors.primary} strokeWidth={STROKE_WIDTH} fill="none" strokeDasharray={`${outerDash} ${outerCirc}`} strokeLinecap="round" rotation="-90" origin={`${CENTER}, ${CENTER}`} />
         <Circle cx={CENTER} cy={CENTER} r={INNER_RADIUS} stroke={colors.borderLight} strokeWidth={STROKE_WIDTH} fill="none" />
-        <Circle cx={CENTER} cy={CENTER} r={INNER_RADIUS} stroke={progress.dailyComplete ? colors.success : colors.primaryLight} strokeWidth={STROKE_WIDTH} fill="none" strokeDasharray={`${innerDash} ${innerCirc}`} strokeLinecap="round" rotation="-90" origin={`${CENTER}, ${CENTER}`} />
+        <Circle cx={CENTER} cy={CENTER} r={INNER_RADIUS} stroke={progress.dailyComplete ? colors.success : colors.accent} strokeWidth={STROKE_WIDTH} fill="none" strokeDasharray={`${innerDash} ${innerCirc}`} strokeLinecap="round" rotation="-90" origin={`${CENTER}, ${CENTER}`} />
       </Svg>
       <View style={{ position: 'absolute', alignItems: 'center' }}>
         {bothComplete ? (
@@ -63,7 +65,7 @@ function RingLegend({ progress, colors }: { progress: GoalProgress; colors: Colo
   return (
     <View style={{ gap: Spacing.sm, marginBottom: Spacing.xxxl, alignItems: 'center' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
-        <View style={{ width: 10, height: 10, borderRadius: Radius.full, backgroundColor: colors.primaryLight }} />
+        <View style={{ width: 10, height: 10, borderRadius: Radius.full, backgroundColor: colors.accent }} />
         <Text style={{ fontSize: FontSize.md, color: colors.textSecondary }}>Daily: {progress.dailyMinutes} / {progress.dailyGoal} min{progress.dailyComplete ? ' ✓' : ''}</Text>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
@@ -139,7 +141,7 @@ export default function GoalsScreen() {
       contentContainerStyle={{ paddingHorizontal: Layout.screenPaddingH, paddingTop: insets.top + Spacing.xl, paddingBottom: Spacing.xxxl }}
       showsVerticalScrollIndicator={false}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.xxxl }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.lg }}>
         <Text style={{ fontSize: FontSize.xxxl, fontWeight: FontWeight.bold, color: colors.text }}>Goals</Text>
         {goal && (
           <TouchableOpacity style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.full, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm }} onPress={() => setModalVisible(true)}>
@@ -148,17 +150,28 @@ export default function GoalsScreen() {
         )}
       </View>
 
+      <Measured style={{ borderRadius: Radius.xxl, overflow: 'hidden', marginBottom: Spacing.xl }}>
+        {(w) => (
+          <View>
+            <PathScene width={w} height={Math.round(w * 0.42)} />
+            <Text style={{ position: 'absolute', left: Spacing.lg, top: Spacing.lg, width: w * 0.55, fontSize: FontSize.lg, fontWeight: FontWeight.semibold, color: '#0A363D', lineHeight: 23 }}>
+              A little each day, a long way over a year.
+            </Text>
+          </View>
+        )}
+      </Measured>
+
       {loading ? (
         <View style={{ paddingTop: 60, alignItems: 'center' }}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : !goal || !progress ? (
-        <View style={{ alignItems: 'center', paddingTop: 60, gap: Spacing.md }}>
+        <View style={{ alignItems: 'center', paddingTop: Spacing.lg, gap: Spacing.md }}>
           <Text style={{ fontSize: FontSize.xl, fontWeight: FontWeight.bold, color: colors.text }}>No goal set yet</Text>
           <Text style={{ fontSize: FontSize.md, color: colors.textTertiary, textAlign: 'center', lineHeight: 22, paddingHorizontal: Spacing.lg }}>
             Set a daily and weekly prayer goal to start tracking your progress.
           </Text>
-          <TouchableOpacity style={{ backgroundColor: colors.primary, paddingVertical: 16, paddingHorizontal: 40, borderRadius: Radius.lg, marginTop: Spacing.sm }} onPress={() => setModalVisible(true)}>
+          <TouchableOpacity style={{ backgroundColor: colors.primary, paddingVertical: 16, paddingHorizontal: 40, borderRadius: Radius.full, marginTop: Spacing.sm }} onPress={() => setModalVisible(true)}>
             <Text style={{ color: colors.textOnPrimary, fontSize: FontSize.md, fontWeight: FontWeight.semibold }}>Set my goal</Text>
           </TouchableOpacity>
         </View>
@@ -170,7 +183,7 @@ export default function GoalsScreen() {
             <Text style={{ fontSize: FontSize.lg, fontWeight: FontWeight.semibold, color: colors.text }}>This week</Text>
             <View style={{ flexDirection: 'row', gap: Spacing.md }}>
               {[{ value: progress.weeklyDays, label: 'Days prayed' }, { value: progress.weeklyGoal, label: 'Day goal' }, { value: progress.dailyGoal, label: 'Min/day goal' }].map(({ value, label }) => (
-                <View key={label} style={{ flex: 1, backgroundColor: colors.surface, borderRadius: Radius.lg, paddingVertical: Spacing.xl, alignItems: 'center', borderWidth: 1, borderColor: colors.borderLight, ...Shadow.sm, shadowColor: colors.shadow }}>
+                <View key={label} style={{ flex: 1, backgroundColor: colors.surface, borderRadius: Radius.xl, paddingVertical: Spacing.xl, alignItems: 'center', ...Shadow.md, shadowColor: colors.shadow, shadowOpacity: 0.08 }}>
                   <Text style={{ fontSize: FontSize.xxl, fontWeight: FontWeight.bold, color: colors.text, marginBottom: 4 }}>{value}</Text>
                   <Text style={{ fontSize: FontSize.xs, color: colors.textTertiary, textTransform: 'uppercase', letterSpacing: 0.5, textAlign: 'center' }}>{label}</Text>
                 </View>

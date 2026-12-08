@@ -22,6 +22,7 @@ import { Spacing, Radius } from '@/constants/spacing';
 import { FontSize, FontWeight } from '@/constants/typography';
 import { DailyInspirationCard } from '@/components/daily-inspiration-card';
 import { WeeklyJourneyCard } from '@/components/weekly-journey-card';
+import { useWeeklyPrayerData } from '@/hooks/use-weekly-prayer-data';
 import { PrayerTimerSection } from '@/components/prayer-timer-section';
 import { RecentSessionsPreview } from '@/components/recent-sessions-preview';
 
@@ -31,9 +32,9 @@ function getGreeting(name: string | null): string {
   const hour = new Date().getHours();
   const firstName = name?.split(' ')[0] ?? null;
   const suffix = firstName ? `, ${firstName}` : '';
-  if (hour < 12) return `Good morning!${suffix}`;
-  if (hour < 17) return `Good day!${suffix}`;
-  return `Good evening!${suffix}`;
+  if (hour < 12) return `Good morning${suffix}`;
+  if (hour < 17) return `Good afternoon${suffix}`;
+  return `Good evening${suffix}`;
 }
 
 function getSubtext(screenState: ScreenState): string {
@@ -61,6 +62,8 @@ export default function PrayerScreen() {
   const [lastSession, setLastSession] = useState<PrayerSession | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshSessions, setRefreshSessions] = useState(0);
+  const { days: weekDays, summary: weekSummary } = useWeeklyPrayerData(userId, refreshSessions, timezone);
+  const prayedToday = weekDays.some((d) => d.isToday && d.minutes > 0);
 
   // Entrance animations
   const headerAnim = useRef(new Animated.Value(0)).current;
@@ -197,13 +200,6 @@ export default function PrayerScreen() {
           )}
 
 
-          {/* Daily Inspiration */}
-          {screenState === 'idle' && (
-            <View style={styles.section}>
-              <DailyInspirationCard colors={colors} />
-            </View>
-          )}
-
           {/* Prayer Timer */}
           <View style={styles.section}>
             <PrayerTimerSection
@@ -216,8 +212,17 @@ export default function PrayerScreen() {
               onStop={handleStop}
               onReset={handleReset}
               lastSessionDuration={lastSession?.duration}
+              prayedToday={prayedToday}
+              streak={weekSummary.currentStreak}
             />
           </View>
+
+          {/* Daily Inspiration */}
+          {screenState !== 'running' && (
+            <View style={styles.section}>
+              <DailyInspirationCard colors={colors} />
+            </View>
+          )}
 
           {/* Weekly Journey */}
           {screenState !== 'running' && (
@@ -261,7 +266,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>['colors']) {
     },
     headerLeft: { flex: 1 },
     greeting: {
-      fontSize: FontSize.xxl,
+      fontSize: FontSize.xxxl,
       fontWeight: FontWeight.bold,
       color: colors.text,
       marginBottom: 4,
