@@ -31,9 +31,9 @@ function getGreeting(name: string | null): string {
   const hour = new Date().getHours();
   const firstName = name?.split(' ')[0] ?? null;
   const suffix = firstName ? `, ${firstName}` : '';
-  if (hour < 12) return `Good morning!${suffix}`;
-  if (hour < 17) return `Good day!${suffix}`;
-  return `Good evening!${suffix}`;
+  if (hour < 12) return `Good morning${suffix}`;
+  if (hour < 17) return `Good afternoon${suffix}`;
+  return `Good evening${suffix}`;
 }
 
 function getSubtext(screenState: ScreenState): string {
@@ -197,13 +197,6 @@ export default function PrayerScreen() {
           )}
 
 
-          {/* Daily Inspiration */}
-          {screenState === 'idle' && (
-            <View style={styles.section}>
-              <DailyInspirationCard colors={colors} />
-            </View>
-          )}
-
           {/* Prayer Timer */}
           <View style={styles.section}>
             <PrayerTimerSection
@@ -218,6 +211,13 @@ export default function PrayerScreen() {
               lastSessionDuration={lastSession?.duration}
             />
           </View>
+
+          {/* Daily Inspiration */}
+          {screenState !== 'running' && (
+            <View style={styles.section}>
+              <DailyInspirationCard colors={colors} />
+            </View>
+          )}
 
           {/* Weekly Journey */}
           {screenState !== 'running' && (
@@ -261,7 +261,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>['colors']) {
     },
     headerLeft: { flex: 1 },
     greeting: {
-      fontSize: FontSize.xxl,
+      fontSize: FontSize.xxxl,
       fontWeight: FontWeight.bold,
       color: colors.text,
       marginBottom: 4,

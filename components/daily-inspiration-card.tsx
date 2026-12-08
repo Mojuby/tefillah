@@ -6,6 +6,9 @@ import {
   Animated,
 } from 'react-native';
 import { Text } from '@/components/ui/app-text';
+import { Ionicons } from '@expo/vector-icons';
+import { Measured } from '@/components/ui/measured';
+import { StillWatersScene } from '@/components/illustrations';
 import { ThemeColors, Spacing, Radius, FontSize, FontWeight } from '@/constants/theme';
 
 const INSPIRATIONS = [
@@ -73,19 +76,19 @@ export function DailyInspirationCard({ colors }: Props) {
 
   return (
     <View style={styles.card}>
-      <View style={styles.cardHeader}>
-        <Text style={styles.cardTitle}>Daily Inspiration</Text>
-        <TouchableOpacity onPress={refresh} style={styles.refreshButton}>
-          <Text style={styles.refreshIcon}>↻</Text>
-        </TouchableOpacity>
+      <Measured>{(w) => <StillWatersScene width={w} height={Math.round(w * 0.36)} />}</Measured>
+      <View style={styles.body}>
+        <View style={styles.cardHeader}>
+          <Text style={styles.cardTitle}>Today&apos;s word</Text>
+          <TouchableOpacity onPress={refresh} style={styles.refreshButton} accessibilityLabel="Another verse" hitSlop={8}>
+            <Ionicons name="refresh" size={16} color={colors.textSecondary} />
+          </TouchableOpacity>
+        </View>
+        <Animated.View style={{ opacity: fadeAnim }}>
+          <Text style={styles.quoteText}>{inspiration.text}</Text>
+          <Text style={styles.sourceText}>{inspiration.source}</Text>
+        </Animated.View>
       </View>
-
-      <Animated.View style={{ opacity: fadeAnim }}>
-        <Text style={styles.quoteText}>&ldquo;{inspiration.text}&rdquo;</Text>
-        <Text style={styles.sourceText}>{inspiration.source}</Text>
-      </Animated.View>
-
-      <View style={styles.accent} />
     </View>
   );
 }
@@ -94,66 +97,48 @@ function makeStyles(colors: ThemeColors) {
   return StyleSheet.create({
     card: {
       backgroundColor: colors.surface,
-      borderRadius: Radius.xl,
-      padding: Spacing.lg,
+      borderRadius: Radius.xxl,
       marginHorizontal: Spacing.lg,
       shadowColor: colors.shadow,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 1,
-      shadowRadius: 12,
-      elevation: 4,
-      borderWidth: 1,
-      borderColor: colors.borderLight,
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.08,
+      shadowRadius: 16,
+      elevation: 3,
       overflow: 'hidden',
+    },
+    body: {
+      padding: Spacing.lg,
     },
     cardHeader: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      marginBottom: Spacing.md,
+      marginBottom: Spacing.sm,
     },
     cardTitle: {
-      fontSize: FontSize.xs,
+      fontSize: FontSize.sm,
       fontWeight: FontWeight.semibold,
-      color: colors.primary,
-      textTransform: 'uppercase',
-      letterSpacing: 1.2,
+      color: colors.accent,
     },
     refreshButton: {
-      width: 28,
-      height: 28,
+      width: 30,
+      height: 30,
       borderRadius: Radius.full,
       backgroundColor: colors.backgroundSecondary,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    refreshIcon: {
-      fontSize: 16,
-      color: colors.textSecondary,
-    },
     quoteText: {
-      fontSize: FontSize.lg,
+      fontSize: FontSize.xl,
       color: colors.text,
-      lineHeight: 26,
-      fontStyle: 'italic',
+      lineHeight: 28,
       marginBottom: Spacing.sm,
-      fontWeight: FontWeight.regular,
+      fontWeight: FontWeight.medium,
     },
     sourceText: {
       fontSize: FontSize.sm,
-      color: colors.primary,
+      color: colors.textSecondary,
       fontWeight: FontWeight.medium,
-    },
-    accent: {
-      position: 'absolute',
-      top: 0,
-      bottom: 0,
-      left: 0,
-      width: 4,
-      //height: '100%',
-      backgroundColor: colors.primary,
-      borderTopLeftRadius: Radius.xl,
-      borderBottomLeftRadius: Radius.xl,
     },
   });
 }

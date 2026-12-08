@@ -70,7 +70,7 @@ export function RecentSessionsPreview({ colors, userId, onViewAll }: Props) {
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
-        <Text style={styles.cardTitle}>Recent Sessions</Text>
+        <Text style={styles.cardTitle}>Recent prayers</Text>
         <TouchableOpacity onPress={onViewAll}>
           <Text style={styles.viewAll}>View all</Text>
         </TouchableOpacity>
@@ -103,16 +103,14 @@ function makeStyles(colors: ThemeColors) {
   return StyleSheet.create({
     card: {
       backgroundColor: colors.surface,
-      borderRadius: Radius.xl,
+      borderRadius: Radius.xxl,
       padding: Spacing.lg,
       marginHorizontal: Spacing.lg,
       shadowColor: colors.shadow,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 1,
-      shadowRadius: 12,
-      elevation: 4,
-      borderWidth: 1,
-      borderColor: colors.borderLight,
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.08,
+      shadowRadius: 16,
+      elevation: 3,
     },
     cardHeader: {
       flexDirection: 'row',
@@ -121,16 +119,14 @@ function makeStyles(colors: ThemeColors) {
       marginBottom: Spacing.md,
     },
     cardTitle: {
-      fontSize: FontSize.xs,
-      fontWeight: FontWeight.semibold,
-      color: colors.primary,
-      textTransform: 'uppercase',
-      letterSpacing: 1.2,
+      fontSize: FontSize.lg,
+      fontWeight: FontWeight.bold,
+      color: colors.text,
     },
     viewAll: {
       fontSize: FontSize.sm,
-      color: colors.primaryLight,
-      fontWeight: FontWeight.medium,
+      color: colors.primary,
+      fontWeight: FontWeight.semibold,
     },
     sessionRow: {
       flexDirection: 'row',

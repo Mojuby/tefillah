@@ -9,6 +9,8 @@ import { Text } from '@/components/ui/app-text';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { Ionicons } from '@expo/vector-icons';
+import { Measured } from '@/components/ui/measured';
+import { StillWatersScene } from '@/components/illustrations';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
 import { useProfile } from '@/hooks/use-profile';
@@ -31,7 +33,7 @@ function getInitials(displayName: string | null, email: string | undefined): str
 
 function StatCard({ value, label, colors }: { value: string | number; label: string; colors: ColorTokens }) {
   return (
-    <View style={{ flex: 1, backgroundColor: colors.surface, borderRadius: Radius.lg, paddingVertical: Spacing.xl, paddingHorizontal: Spacing.sm, alignItems: 'center', borderWidth: 1, borderColor: colors.borderLight, ...Shadow.sm, shadowColor: colors.shadow }}>
+    <View style={{ flex: 1, backgroundColor: colors.surface, borderRadius: Radius.xl, paddingVertical: Spacing.xl, paddingHorizontal: Spacing.sm, alignItems: 'center', ...Shadow.md, shadowColor: colors.shadow, shadowOpacity: 0.08 }}>
       <Text style={{ fontSize: FontSize.xxl, fontWeight: FontWeight.bold, color: colors.text, marginBottom: 4 }}>{value}</Text>
       <Text style={{ fontSize: FontSize.xs, color: colors.textTertiary, textTransform: 'uppercase', letterSpacing: 0.5, textAlign: 'center' }}>{label}</Text>
     </View>
@@ -91,7 +93,7 @@ export default function MeScreen() {
       showsVerticalScrollIndicator={false}
     >
       {/* Header */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.xxl }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.lg }}>
         <Text style={{ fontSize: FontSize.xxxl, fontWeight: FontWeight.bold, color: colors.text }}>Me</Text>
         <TouchableOpacity
           style={{ width: 40, height: 40, borderRadius: Radius.full, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.borderLight }}
@@ -101,15 +103,28 @@ export default function MeScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Avatar + identity */}
-      <View style={{ alignItems: 'center', marginBottom: Spacing.xxl }}>
-        <View style={{ width: 80, height: 80, borderRadius: Radius.full, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md }}>
-          <Text style={{ fontSize: FontSize.xxl, fontWeight: FontWeight.bold, color: colors.textOnPrimary }}>{initials}</Text>
+      {/* Banner + identity */}
+      <View style={{ marginBottom: Spacing.xl }}>
+        <Measured style={{ borderRadius: Radius.xxl, overflow: 'hidden' }}>
+          {(w) => <StillWatersScene width={w} height={Math.round(w * 0.34)} />}
+        </Measured>
+        <View style={{ alignItems: 'center', marginTop: -44 }}>
+          <View style={{ width: 88, height: 88, borderRadius: Radius.full, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: colors.background, marginBottom: Spacing.md }}>
+            <Text style={{ fontSize: FontSize.xxl, fontWeight: FontWeight.bold, color: colors.textOnPrimary }}>{initials}</Text>
+          </View>
+          <Text style={{ fontSize: FontSize.xl, fontWeight: FontWeight.bold, color: colors.text, marginBottom: 2 }}>{displayName}</Text>
+          <Text style={{ fontSize: FontSize.sm, color: colors.textTertiary, marginBottom: Spacing.md }}>{email}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: Spacing.sm }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.backgroundSecondary, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.full }}>
+              <Ionicons name="location-outline" size={13} color={colors.textSecondary} />
+              <Text style={{ fontSize: FontSize.xs, color: colors.textSecondary }}>{location}</Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.backgroundSecondary, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.full }}>
+              <Ionicons name="time-outline" size={13} color={colors.textSecondary} />
+              <Text style={{ fontSize: FontSize.xs, color: colors.textSecondary }}>{profile?.timezone ?? 'UTC'}</Text>
+            </View>
+          </View>
         </View>
-        <Text style={{ fontSize: FontSize.xl, fontWeight: FontWeight.bold, color: colors.text, marginBottom: 4 }}>{displayName}</Text>
-        <Text style={{ fontSize: FontSize.sm, color: colors.textTertiary, marginBottom: Spacing.md }}>{email}</Text>
-        <Text style={{ fontSize: FontSize.sm, color: colors.textSecondary, marginBottom: 2 }}>📍 {location}</Text>
-        <Text style={{ fontSize: FontSize.sm, color: colors.textSecondary }}>🕐 {profile?.timezone ?? 'UTC'}</Text>
       </View>
 
       {/* Stats or loader */}

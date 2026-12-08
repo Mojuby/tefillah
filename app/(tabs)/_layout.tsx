@@ -1,9 +1,14 @@
 import { Tabs } from 'expo-router';
 import { MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function TabsLayout() {
   const { colors } = useTheme();
+  // Explicit height and padding so the labels never touch the phone's
+  // gesture bar or 3-button navigation (they were clipped at the bottom).
+  const insets = useSafeAreaInsets();
+  const bottomPad = Math.max(insets.bottom, 10);
 
   return (
     <Tabs
@@ -17,10 +22,16 @@ export default function TabsLayout() {
           borderTopWidth: 1,
           elevation: 0,
           shadowOpacity: 0,
+          // React Navigation gives the label only what is left after the icon,
+          // so the bar must be tall enough for both (the label was squeezed to ~9px).
+          height: 64 + bottomPad,
+          paddingTop: 6,
+          paddingBottom: bottomPad,
         },
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: '600',
+          lineHeight: 15,
+          fontFamily: 'Manrope_600SemiBold',
         },
       }}
     >

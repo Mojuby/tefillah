@@ -13,6 +13,8 @@ import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
 import { useCircles } from '@/hooks/use-circles';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
+import { Measured } from '@/components/ui/measured';
+import { CircleScene, Lamp } from '@/components/illustrations';
 import { createCircle } from '@/services/circle';
 import { CircleWithMemberCount } from '@/types/circle';
 import { ColorTokens } from '@/constants/colors';
@@ -23,9 +25,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 function CircleCard({ circle, onPress, colors }: { circle: CircleWithMemberCount; onPress: () => void; colors: ColorTokens }) {
   return (
     <TouchableOpacity
-      style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: Radius.lg, padding: Spacing.xl, marginBottom: Spacing.md, borderWidth: 1, borderColor: colors.borderLight, ...Shadow.sm, shadowColor: colors.shadow }}
+      style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: Radius.xl, padding: Spacing.lg, marginBottom: Spacing.md, ...Shadow.md, shadowColor: colors.shadow, shadowOpacity: 0.08 }}
       onPress={onPress}
     >
+      <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: colors.accentLight, alignItems: 'center', justifyContent: 'center', marginRight: Spacing.md }}>
+        <Lamp size={38} />
+      </View>
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: FontSize.lg, fontWeight: FontWeight.semibold, color: colors.text, marginBottom: 4 }}>{circle.name}</Text>
         <Text style={{ fontSize: FontSize.sm, color: colors.textTertiary }}>{circle.member_count} / 10 members</Text>
@@ -87,14 +92,29 @@ export default function CircleScreen() {
         refreshControl={<RefreshControl refreshing={loading} onRefresh={refetch} tintColor={colors.primary} />}
         contentContainerStyle={{ paddingHorizontal: Layout.screenPaddingH, paddingTop: insets.top + Spacing.xl, paddingBottom: Spacing.xxxl }}
         ListHeaderComponent={
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.xl }}>
-            <Text style={{ fontSize: FontSize.xxxl, fontWeight: FontWeight.bold, color: colors.text }}>My Circles</Text>
+          <View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.lg }}>
+            <Text style={{ fontSize: FontSize.xxxl, fontWeight: FontWeight.bold, color: colors.text }}>Circles</Text>
             <TouchableOpacity
               style={{ backgroundColor: colors.primary, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.full }}
               onPress={() => setCreateModalVisible(true)}
             >
               <Text style={{ color: colors.textOnPrimary, fontSize: FontSize.sm, fontWeight: FontWeight.semibold }}>+ New</Text>
             </TouchableOpacity>
+          </View>
+          <Measured style={{ borderRadius: Radius.xxl, overflow: 'hidden', marginBottom: Spacing.xl }}>
+            {(w) => (
+              <View>
+                <CircleScene width={w} height={Math.round(w * 0.56)} />
+                <View style={{ position: 'absolute', left: Spacing.lg, right: Spacing.lg, top: Spacing.lg }}>
+                  <Text style={{ fontSize: FontSize.xl, fontWeight: FontWeight.bold, color: '#FFF7E8' }}>Pray together</Text>
+                  <Text style={{ fontSize: FontSize.sm, color: '#EAF5F3', opacity: 0.85, marginTop: 2 }}>
+                    See who has prayed today and gently nudge each other.
+                  </Text>
+                </View>
+              </View>
+            )}
+          </Measured>
           </View>
         }
         ListEmptyComponent={
@@ -103,7 +123,7 @@ export default function CircleScreen() {
               <ActivityIndicator size="large" color={colors.primary} />
             </View>
           ) : (
-            <View style={{ paddingTop: 60, alignItems: 'center', gap: Spacing.sm }}>
+            <View style={{ paddingTop: Spacing.lg, alignItems: 'center', gap: Spacing.sm }}>
               <Text style={{ fontSize: FontSize.lg, fontWeight: FontWeight.semibold, color: colors.text }}>No circles yet</Text>
               <Text style={{ fontSize: FontSize.md, color: colors.textTertiary, textAlign: 'center', lineHeight: 22 }}>
                 Create a circle and invite others to pray together.

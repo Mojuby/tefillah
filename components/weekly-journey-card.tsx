@@ -2,6 +2,7 @@ import { View, StyleSheet } from 'react-native';
 import { Text } from '@/components/ui/app-text';
 import { ThemeColors, Spacing, Radius, FontSize, FontWeight } from '@/constants/theme';
 import { useWeeklyPrayerData } from '@/hooks/use-weekly-prayer-data';
+import { WeekLamps } from '@/components/week-lamps';
 
 interface Props {
   colors: ThemeColors;
@@ -14,12 +15,11 @@ export function WeeklyJourneyCard({ colors, userId, refreshKey = 0, timezone }: 
   const { summary, days, loading } = useWeeklyPrayerData(userId, refreshKey, timezone);
 
   const styles = makeStyles(colors);
-  const maxMinutes = Math.max(...days.map((d) => d.minutes), 1);
 
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
-        <Text style={styles.cardTitle}>This Week&apos;s Journey</Text>
+        <Text style={styles.cardTitle}>This week</Text>
         {!loading && (
           <Text style={styles.totalBadge}>
             {summary.totalMinutes} min total
@@ -27,38 +27,8 @@ export function WeeklyJourneyCard({ colors, userId, refreshKey = 0, timezone }: 
         )}
       </View>
 
-      <View style={styles.daysRow}>
-        {days.map((day) => {
-          const hasActivity = day.minutes > 0;
-          const isToday = day.isToday;
-          const intensity = hasActivity
-            ? Math.max(0.25, day.minutes / maxMinutes)
-            : 0;
-
-          return (
-            <View key={day.date} style={styles.dayColumn}>
-              <View
-                style={[
-                  styles.dayDot,
-                  {
-                    backgroundColor: hasActivity ? colors.primary : colors.borderLight,
-                    opacity: hasActivity ? intensity + 0.3 : 1,
-                    borderWidth: isToday ? 2 : 0,
-                    borderColor: colors.accent,
-                  },
-                ]}
-              />
-              <Text
-                style={[
-                  styles.dayLabel,
-                  isToday && { color: colors.primary, fontWeight: FontWeight.semibold },
-                ]}
-              >
-                {day.label.charAt(0)}
-              </Text>
-            </View>
-          );
-        })}
+      <View style={{ marginBottom: Spacing.md }}>
+        <WeekLamps days={days} lampSize={34} />
       </View>
 
       <View style={styles.summaryRow}>
@@ -85,16 +55,14 @@ function makeStyles(colors: ThemeColors) {
   return StyleSheet.create({
     card: {
       backgroundColor: colors.surface,
-      borderRadius: Radius.xl,
+      borderRadius: Radius.xxl,
       padding: Spacing.lg,
       marginHorizontal: Spacing.lg,
       shadowColor: colors.shadow,
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.3,
-      shadowRadius: 4,
-      elevation: 5,
-      borderWidth: 1,
-      borderColor: colors.borderLight,
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.08,
+      shadowRadius: 16,
+      elevation: 3,
     },
     cardHeader: {
       flexDirection: 'row',
@@ -103,11 +71,9 @@ function makeStyles(colors: ThemeColors) {
       marginBottom: Spacing.lg,
     },
     cardTitle: {
-      fontSize: FontSize.xs,
-      fontWeight: FontWeight.semibold,
-      color: colors.primary,
-      textTransform: 'uppercase',
-      letterSpacing: 1.2,
+      fontSize: FontSize.lg,
+      fontWeight: FontWeight.bold,
+      color: colors.text,
     },
     totalBadge: {
       fontSize: FontSize.xs,
