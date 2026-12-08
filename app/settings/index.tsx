@@ -29,13 +29,16 @@ function SectionHeader({ title, colors }: { title: string; colors: ColorTokens }
   );
 }
 
-function AppearanceRow({ label, selected, onPress, colors }: { label: string; value: ThemePreference; selected: boolean; onPress: () => void; colors: ColorTokens }) {
+function AppearanceRow({ label, hint, selected, onPress, colors }: { label: string; hint?: string; value: ThemePreference; selected: boolean; onPress: () => void; colors: ColorTokens }) {
   return (
     <TouchableOpacity
       style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: colors.borderLight }}
       onPress={onPress}
     >
-      <Text style={{ fontSize: FontSize.md, color: colors.text }}>{label}</Text>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: FontSize.md, color: colors.text }}>{label}</Text>
+        {hint ? <Text style={{ fontSize: FontSize.sm, color: colors.textTertiary, marginTop: 2 }}>{hint}</Text> : null}
+      </View>
       {selected && <Text style={{ fontSize: 18, color: colors.primary }}>✓</Text>}
     </TouchableOpacity>
   );
@@ -45,7 +48,7 @@ export default function SettingsScreen() {
   const router = useRouter();
   const { signOut, deleteAccount } = useAuth();
   const [deleting, setDeleting] = useState(false);
-  const { colors, preference, setTheme } = useTheme();
+  const { colors, preference, setTheme, systemScheme } = useTheme();
   const insets = useSafeAreaInsets();
 
   const handleSignOut = async () => {
@@ -113,7 +116,7 @@ export default function SettingsScreen() {
       <View style={{ marginBottom: Spacing.xl, borderTopWidth: 1, borderTopColor: colors.borderLight }}>
         <AppearanceRow label="Light" value="light" selected={preference === 'light'} onPress={() => setTheme('light')} colors={colors} />
         <AppearanceRow label="Dark" value="dark" selected={preference === 'dark'} onPress={() => setTheme('dark')} colors={colors} />
-        <AppearanceRow label="System default" value="system" selected={preference === 'system'} onPress={() => setTheme('system')} colors={colors} />
+        <AppearanceRow label="System default" hint={`Your phone is set to ${systemScheme} mode`} value="system" selected={preference === 'system'} onPress={() => setTheme('system')} colors={colors} />
       </View>
 
       <SectionHeader title="Notifications" colors={colors} />
