@@ -28,7 +28,7 @@ interface SignInParams {
 interface AuthContextValue {
   session: Session | null;
   loading: boolean;
-  signUp: (params: SignUpParams) => Promise<{ error: AuthError | null; userId: string | null }>;
+  signUp: (params: SignUpParams) => Promise<{ error: AuthError | null; userId: string | null; signedIn: boolean }>;
   signIn: (params: SignInParams) => Promise<{ error: AuthError | null }>;
   signOut: () => Promise<{ error: AuthError | null }>;
   resetPassword: (email: string) => Promise<{ error: AuthError | null }>;
@@ -94,13 +94,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         password,
         options: { data: profile },
       });
-      if (error) return { error, userId: null };
+      if (error) return { error, userId: null, signedIn: false };
 
       // Supabase returns a user with no identities for an already-registered email.
       if (data?.user?.identities && data.user.identities.length === 0) {
-        return { error: new AuthError('An account with this email already exists.'), userId: null };
+        return { error: new AuthError('An account with this email already exists.'), userId: null, signedIn: false };
       }
-      return { error: null, userId: data?.user?.id ?? null };
+      // With email confirmation turned off in Supabase, sign-up signs the user
+      // straight in and the root layout routes them into the app.
+      return { error: null, userId: data?.user?.id ?? null, signedIn: !!data?.session };
     },
 
     signIn: async ({ email, password }) => {

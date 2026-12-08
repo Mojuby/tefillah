@@ -68,6 +68,27 @@ export const COUNTRY_TIMEZONES: Record<string, string> = {
   IE: 'Europe/Dublin', MY: 'Asia/Kuala_Lumpur', KP: 'Asia/Pyongyang',
   TF: 'Indian/Kerguelen', CX: 'Indian/Christmas', CC: 'Indian/Cocos',
   HK: 'Asia/Hong_Kong', MO: 'Asia/Macau', GF: 'America/Cayenne',
+  // Added Dec 2026: these were missing, so people there got UTC.
+  IN: 'Asia/Kolkata', IR: 'Asia/Tehran', IQ: 'Asia/Baghdad',
+  NZ: 'Pacific/Auckland', MD: 'Europe/Chisinau', CI: 'Africa/Abidjan',
+  MK: 'Europe/Skopje', XK: 'Europe/Belgrade', PS: 'Asia/Gaza',
+  PR: 'America/Puerto_Rico', VI: 'America/St_Thomas', VG: 'America/Tortola',
+  AS: 'Pacific/Pago_Pago', AI: 'America/Anguilla', AQ: 'Antarctica/McMurdo',
+  AW: 'America/Aruba', BM: 'Atlantic/Bermuda', BV: 'Europe/Oslo',
+  IO: 'Indian/Chagos', BQ: 'America/Kralendijk', KY: 'America/Cayman',
+  CK: 'Pacific/Rarotonga', CW: 'America/Curacao', FK: 'Atlantic/Stanley',
+  FO: 'Atlantic/Faroe', PF: 'Pacific/Tahiti', GI: 'Europe/Gibraltar',
+  GL: 'America/Nuuk', GP: 'America/Guadeloupe', GU: 'Pacific/Guam',
+  GG: 'Europe/Guernsey', HM: 'Indian/Kerguelen', IM: 'Europe/Isle_of_Man',
+  JE: 'Europe/Jersey', MQ: 'America/Martinique', YT: 'Indian/Mayotte',
+  FM: 'Pacific/Pohnpei', MS: 'America/Montserrat', NC: 'Pacific/Noumea',
+  NU: 'Pacific/Niue', NF: 'Pacific/Norfolk', MP: 'Pacific/Saipan',
+  PN: 'Pacific/Pitcairn', RE: 'Indian/Reunion', BL: 'America/St_Barthelemy',
+  SH: 'Atlantic/St_Helena', MF: 'America/Marigot', PM: 'America/Miquelon',
+  SX: 'America/Lower_Princes', GS: 'Atlantic/South_Georgia', SJ: 'Arctic/Longyearbyen',
+  TK: 'Pacific/Fakaofo', TC: 'America/Grand_Turk', UM: 'Pacific/Wake',
+  VA: 'Europe/Vatican', WF: 'Pacific/Wallis', EH: 'Africa/El_Aaiun',
+  AX: 'Europe/Mariehamn',
 };
 
 export const MULTI_TIMEZONE_STATES: Record<string, StateTimezone[]> = {

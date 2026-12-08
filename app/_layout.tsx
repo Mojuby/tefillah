@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { View, ActivityIndicator, Text } from 'react-native';
 import { useFonts } from 'expo-font';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import ThemeProvider from '@/components/theme-provider';
 import { FontAssets } from '@/constants/fonts';
@@ -80,10 +81,14 @@ export default function RootLayout() {
   if (!isSupabaseConfigured) return <MissingConfigScreen />;
 
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <RootNavigator />
-      </AuthProvider>
-    </ThemeProvider>
+    // The app is edge-to-edge on Android, so the keyboard controller is told
+    // the system bars are translucent and leaves the layout edge-to-edge.
+    <KeyboardProvider statusBarTranslucent navigationBarTranslucent preserveEdgeToEdge>
+      <ThemeProvider>
+        <AuthProvider>
+          <RootNavigator />
+        </AuthProvider>
+      </ThemeProvider>
+    </KeyboardProvider>
   );
 }
