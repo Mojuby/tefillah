@@ -13,8 +13,29 @@ function brandStyle(style: TextProps['style'], defaultSize: number) {
   return [style, { fontFamily, fontWeight: undefined }];
 }
 
-export const Text = forwardRef<RNText, TextProps>(function Text({ style, ...rest }, ref) {
-  return <RNText ref={ref} style={brandStyle(style, 14)} {...rest} />;
+// Android measures textTransform:'uppercase' text with the lowercase glyph
+// widths, so with letterSpacing the last letters get clipped ("DAY STREA").
+// Uppercase plain-string children ourselves and drop the transform.
+function upperChildren(children: React.ReactNode): React.ReactNode {
+  if (typeof children === 'string') return children.toUpperCase();
+  if (Array.isArray(children)) return children.map((c) => (typeof c === 'string' ? c.toUpperCase() : c));
+  return children;
+}
+
+export const Text = forwardRef<RNText, TextProps>(function Text({ style, children, ...rest }, ref) {
+  const flat = StyleSheet.flatten(style);
+  if (flat?.textTransform === 'uppercase') {
+    return (
+      <RNText ref={ref} style={[brandStyle(style, 14), { textTransform: 'none' }]} {...rest}>
+        {upperChildren(children)}
+      </RNText>
+    );
+  }
+  return (
+    <RNText ref={ref} style={brandStyle(style, 14)} {...rest}>
+      {children}
+    </RNText>
+  );
 });
 
 export const TextInput = forwardRef<RNTextInput, TextInputProps>(function TextInput({ style, ...rest }, ref) {
