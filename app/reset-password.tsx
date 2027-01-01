@@ -4,7 +4,7 @@ import * as Linking from 'expo-linking';
 import { Text, TextInput } from '@/components/ui/app-text';
 import { useRouter } from 'expo-router';
 import { isAuthRetryableFetchError } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabase';
+import { exchangeResetCode } from '@/lib/supabase';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
 import { parseAuthRedirect } from '@/utils/auth-redirect';
@@ -15,7 +15,7 @@ import { FontSize, FontWeight } from '@/constants/typography';
 type Stage = 'verifying' | 'ready' | 'invalid' | 'offline' | 'saving';
 
 /**
- * Target of the password-reset email (tefillah://reset-password#access_token=...).
+ * Target of the password-reset email (tefillah://reset-password?code=...).
  * Previously this route did not exist, so the reset link opened a blank
  * "unmatched route" screen and users could never set a new password.
  */
@@ -46,22 +46,17 @@ export default function ResetPasswordScreen() {
       const parsed = url ? parseAuthRedirect(url) : ({ kind: 'none' } as const);
 
       if (parsed.kind === 'error') return fail(parsed.message);
-      if (parsed.kind === 'none') {
-        // Opened without tokens: allow it only if a recovery session already exists.
-        const { data } = await supabase.auth.getSession();
-        if (!data.session) return fail(null);
-      } else {
-        const { error } =
-          parsed.kind === 'code'
-            ? await supabase.auth.exchangeCodeForSession(parsed.code)
-            : await supabase.auth.setSession({ access_token: parsed.accessToken, refresh_token: parsed.refreshToken });
-        if (error && isAuthRetryableFetchError(error)) {
-          // No connection, or it timed out. The link itself may still be good.
-          if (!cancelled) setStage('offline');
-          return;
-        }
-        if (error) return fail(error.message);
+      // Being signed in is not enough to set a new password here: otherwise anyone
+      // holding an unlocked phone could. It takes a fresh link from the email.
+      if (parsed.kind === 'none') return fail(null);
+
+      const { error } = await exchangeResetCode(parsed.code);
+      if (error && isAuthRetryableFetchError(error)) {
+        // No connection, or it timed out. The link itself may still be good.
+        if (!cancelled) setStage('offline');
+        return;
       }
+      if (error) return fail('This link has expired, was already used, or was requested on another phone.');
       if (!cancelled) setStage('ready');
     };
 

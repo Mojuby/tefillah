@@ -14,7 +14,7 @@ Rough timeline for a **new personal Play account**: about 1 day of setup, then *
 | Web **account deletion** page | Done: `docs/delete-account.html` (needs GitHub Pages on, see below) | Play requires a web link where users can request deletion. |
 | In-app **delete account** | Built in the app-fixes PR (Me → Settings → Delete account), needs its SQL migration run | Play also requires deletion from inside the app. |
 | Public **privacy policy URL** | Done: `docs/privacy.html` (needs GitHub Pages on) | Copied from the in-app policy in `app/legal/[doc].tsx`. If you change one, change the other. |
-| Supabase **Row Level Security** | Not in repo | The anon key ships inside the app and anyone can extract it. Only RLS stops one user reading another user's data. Check every table has RLS enabled in the Supabase dashboard. |
+| Supabase **Row Level Security** | In `supabase/migrations` | The anon key ships inside the app and anyone can extract it. Only RLS stops one user reading another user's data. Run both migrations in date order, then `supabase/checks/security_check.sql`: every row should say OK. |
 | `assets/images/notification-icon.png` | Missing (being fixed separately) | The build fails without it. |
 
 Target API: Play requires new apps and updates to target Android 16 (API 36) since 31 Aug 2026. Expo SDK 54 already targets API 36, so nothing to change.

@@ -18,10 +18,10 @@ export default function VerifyEmailScreen() {
         Verify your email
       </Text>
       <Text style={{ fontSize: FontSize.md, color: colors.textSecondary, textAlign: 'center', marginBottom: Spacing.lg, lineHeight: 24 }}>
-        We sent a confirmation link to your email address. Open it to activate your account.
+        If this email is new to Tefillah, we sent it a confirmation link. Open it to activate your account.
       </Text>
       <Text style={{ fontSize: FontSize.sm, color: colors.textTertiary, textAlign: 'center', marginBottom: Spacing.xxxl }}>
-        Once verified, come back and sign in.
+        Once verified, come back and sign in. Already have an account? Sign in, or use Forgot password.
       </Text>
       <TouchableOpacity
         style={{ width: '100%', backgroundColor: colors.primary, paddingVertical: 16, borderRadius: Radius.md, alignItems: 'center' }}

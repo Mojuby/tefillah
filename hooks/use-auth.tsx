@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { Session, AuthError } from '@supabase/supabase-js';
+import type { Session, AuthError } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { ensureProfile } from '@/services/profile';
 import { registerPushToken, clearPushToken } from '@/utils/push';
@@ -96,10 +96,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       if (error) return { error, userId: null, signedIn: false };
 
-      // Supabase returns a user with no identities for an already-registered email.
-      if (data?.user?.identities && data.user.identities.length === 0) {
-        return { error: new AuthError('An account with this email already exists.'), userId: null, signedIn: false };
-      }
+      // For an email that already has an account, Supabase returns a user with no
+      // identities. Don't say so: that would let anyone look up who uses the app.
+      // The next screen reads the same either way.
       // With email confirmation turned off in Supabase, sign-up signs the user
       // straight in and the root layout routes them into the app.
       return { error: null, userId: data?.user?.id ?? null, signedIn: !!data?.session };

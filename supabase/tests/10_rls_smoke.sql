@@ -13,6 +13,7 @@ update profiles set display_name='Alice Smith' where id='00000000-0000-0000-0000
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a',false);
 create temp table v as select * from create_circle('Morning prayer');
+update v set invite_token = (select token from circle_invites);
 select name, created_by = auth.uid() as owner, length(invite_token) from v;
 -- B joins
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b',false);

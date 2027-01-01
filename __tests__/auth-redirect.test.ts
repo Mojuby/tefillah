@@ -1,10 +1,10 @@
 import { parseAuthRedirect } from '@/utils/auth-redirect';
 
 describe('parseAuthRedirect', () => {
-  it('reads implicit-flow tokens from the fragment', () => {
+  it('ignores links that carry login tokens', () => {
     expect(
       parseAuthRedirect('tefillah://reset-password#access_token=abc&refresh_token=def&type=recovery')
-    ).toEqual({ kind: 'tokens', accessToken: 'abc', refreshToken: 'def' });
+    ).toEqual({ kind: 'none' });
   });
 
   it('reads a PKCE code from the query', () => {
