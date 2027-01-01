@@ -245,6 +245,24 @@ drop trigger if exists guard_reminder_count on public.reminders;
 create trigger guard_reminder_count before insert on public.reminders
   for each row execute function public.guard_reminder_count();
 
+-- Checked only when a title is set or changed, so a reminder saved earlier with a
+-- longer title keeps working and can still be switched on or off.
+create or replace function public.guard_reminder_title()
+returns trigger
+language plpgsql set search_path = public
+as $$
+begin
+  if char_length(new.title) > 100 and (tg_op = 'INSERT' or new.title is distinct from old.title) then
+    raise exception 'Reminder titles can be up to 100 characters.';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists guard_reminder_title on public.reminders;
+create trigger guard_reminder_title before insert or update on public.reminders
+  for each row execute function public.guard_reminder_title();
+
 -- ---------------------------------------------------------------------------
 -- Circle functions
 -- ---------------------------------------------------------------------------

@@ -8,7 +8,7 @@ pub as (select c.oid, c.relname::text as name, c.relkind, c.relrowsecurity from 
 uniq as (select p.name, (select array_agg(a.attname::text order by a.attname::text) from pg_attribute a where a.attrelid = i.indrelid and a.attnum = any (i.indkey::int2[])) as cols
   from pg_index i join pub p on p.oid = i.indrelid where i.indisunique and i.indisvalid and i.indpred is null),
 need_uniq(t, cols) as (values ('nudges', array['circle_id','from_user_id','nudge_date','to_user_id']),('goals', array['user_id']),('circle_members', array['circle_id','user_id']),('push_tokens', array['user_id'])),
-need_trigger(t, g) as (values ('profiles','guard_profile'),('profiles','guard_row_size'),('prayer_sessions','guard_prayer_session'),('prayer_sessions','guard_row_size'),('goals','guard_row_size'),('reminders','guard_reminder_count'),('reminders','guard_row_size'),('push_tokens','guard_row_size')),
+need_trigger(t, g) as (values ('profiles','guard_profile'),('profiles','guard_row_size'),('prayer_sessions','guard_prayer_session'),('prayer_sessions','guard_row_size'),('goals','guard_row_size'),('reminders','guard_reminder_count'),('reminders','guard_reminder_title'),('reminders','guard_row_size'),('push_tokens','guard_row_size')),
 results(n, item, problem) as (
   select 1, 'Private table is locked: ' || t, case when p.oid is null then 'table is missing' when not p.relrowsecurity then 'RLS IS OFF, data is open' end from expected_tables left join pub p on p.name = t
   union all select 2, 'Access rule is installed: ' || p, case when not exists (select 1 from pg_policies where schemaname='public' and policyname = p) then 'missing' end from expected_policies

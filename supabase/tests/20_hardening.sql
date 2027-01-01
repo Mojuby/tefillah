@@ -88,6 +88,17 @@ insert into reminders (user_id, time) select auth.uid(), '08:00' from generate_s
 select pg_temp.blocked($q$insert into reminders (user_id, time) values (auth.uid(), '08:00')$q$, '%50 reminders%', 'reminder 51 rejected');
 select pg_temp.blocked($q$update reminders set timezone = repeat('x', 5000)$q$, '%too long%', 'oversized reminder rejected');
 
+select pg_temp.blocked($q$update reminders set title = repeat('x', 101)$q$, '%', 'long reminder title rejected');
+reset role;
+alter table reminders drop constraint if exists reminders_title_check;
+alter table reminders disable trigger guard_reminder_title;
+update reminders set title = repeat('x', 150);
+alter table reminders enable trigger guard_reminder_title;
+set role authenticated;
+update reminders set is_enabled = false;
+select pg_temp.ok((select bool_and(not is_enabled and length(title) = 150) from reminders), 'older long-titled reminder can still be changed');
+select pg_temp.blocked($q$update reminders set title = repeat('y', 101)$q$, '%up to 100%', 'new long title rejected');
+
 -- nudge once a day, and account deletion
 select pg_temp.be('b');
 select pg_temp.blocked($q$insert into nudges (circle_id, from_user_id, to_user_id, nudge_date) values ((select circle from v), auth.uid(), '00000000-0000-0000-0000-00000000000a', current_date)$q$, '%row-level security%', 'nudges cannot be written directly');
