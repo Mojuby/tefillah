@@ -404,8 +404,34 @@ $$;
 
 -- ---------------------------------------------------------------------------
 -- Account deletion: erase rows explicitly, so it is complete even where an
--- older table has no "on delete cascade".
+-- older table has no "on delete cascade", and never take other people's circle
+-- with it.
 -- ---------------------------------------------------------------------------
+
+-- Left over from an early setup. No version of the app in this repository calls
+-- it, and it deleted circles the person owned instead of handing them over.
+drop function if exists public.delete_user_account();
+
+-- A circle outlives the person who made it. An older circles table may link to
+-- its creator or owner in a way that deletes the circle with their account.
+do $$
+declare r record;
+begin
+  for r in
+    select k.conname, a.attname, k.confrelid::regclass as target, t.attname as target_column
+      from pg_constraint k
+      join pg_attribute a on a.attrelid = k.conrelid and a.attnum = k.conkey[1]
+      join pg_attribute t on t.attrelid = k.confrelid and t.attnum = k.confkey[1]
+     where k.contype = 'f' and k.conrelid = 'public.circles'::regclass
+       and k.confrelid in ('auth.users'::regclass, 'public.profiles'::regclass)
+       and array_length(k.conkey, 1) = 1 and k.confdeltype <> 'n'
+  loop
+    execute format('alter table public.circles drop constraint %I', r.conname);
+    execute format('alter table public.circles alter column %I drop not null', r.attname);
+    execute format('alter table public.circles add constraint %I foreign key (%I) references %s (%I) on delete set null',
+                   r.conname, r.attname, r.target, r.target_column);
+  end loop;
+end $$;
 
 create or replace function public.delete_own_account()
 returns void
@@ -418,7 +444,9 @@ begin
   if v_uid is null then raise exception 'Not signed in.'; end if;
 
   -- Leave every circle first so ownership is handed over (or empty circles deleted).
-  for r in select circle_id from circle_members where user_id = v_uid loop
+  -- Includes circles they own without being listed as a member.
+  for r in select circle_id from circle_members where user_id = v_uid
+           union select id from circles where created_by = v_uid loop
     perform public._remove_circle_member(r.circle_id, v_uid);
   end loop;
 

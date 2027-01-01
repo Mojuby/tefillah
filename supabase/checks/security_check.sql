@@ -3,7 +3,8 @@
 with expected_tables(t) as (values ('profiles'),('prayer_sessions'),('goals'),('circles'),('circle_members'),('nudges'),('reminders'),('push_tokens'),('circle_invites')),
 expected_policies(p) as (values ('profiles_select_own'),('profiles_insert_own'),('profiles_update_own'),('sessions_select_own'),('sessions_insert_own'),('sessions_delete_own'),('goals_own'),('reminders_own'),('push_tokens_own'),('circles_select_member'),('circle_members_select_member'),('nudges_select_involved'),('circle_invites_select_owner')),
 private_functions(f) as (values ('create_circle'),('join_circle_with_invite'),('regenerate_circle_invite'),('mark_circle_owner_notified'),('leave_circle'),('remove_circle_member'),('transfer_circle_ownership'),('get_circle_members'),('send_nudge'),('delete_own_account'),('_remove_circle_member')),
-known_functions(f) as (select f from private_functions union all values ('is_circle_member'),('get_circle_invite'),('handle_new_user'),('notify_nudge'),('guard_prayer_session'),('guard_reminder_count')),
+known_functions(f) as (select f from private_functions union all values ('is_circle_member'),('get_circle_invite'),('handle_new_user'),('notify_nudge'),('guard_prayer_session'),('guard_reminder_count'),
+  ('rls_auto_enable')),  -- Supabase's own: switches RLS on for new tables
 pub as (select c.oid, c.relname::text as name, c.relkind, c.relrowsecurity from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r','p','v','m')),
 uniq as (select p.name, (select array_agg(a.attname::text order by a.attname::text) from pg_attribute a where a.attrelid = i.indrelid and a.attnum = any (i.indkey::int2[])) as cols
   from pg_index i join pub p on p.oid = i.indrelid where i.indisunique and i.indisvalid and i.indpred is null),
@@ -20,5 +21,6 @@ results(n, item, problem) as (
   union all select 8, 'No-duplicates rule: ' || t, case when not exists (select 1 from uniq u where u.name = t and u.cols = n.cols) then 'missing' end from need_uniq n
   union all select 9, 'Limit is installed: ' || t || '.' || g, case when not exists (select 1 from pg_trigger x join pub p on p.oid = x.tgrelid where p.name = t and x.tgname = g and x.tgenabled <> 'D') then 'missing' end from need_trigger
   union all select 10, 'Invite links are hidden from members', case when exists (select 1 from public.circles where invite_token not like 'retired%') then 'run the security update again' end
+  union all select 11, 'Deleting an account never deletes a shared circle', (select string_agg(k.conname, ', ') from pg_constraint k join pub p on p.oid = k.conrelid where p.name = 'circles' and k.contype = 'f' and k.confrelid in ('auth.users'::regclass, 'public.profiles'::regclass) and k.confdeltype <> 'n')
 )
 select case when problem is null then 'OK' else 'PROBLEM' end as status, item, problem from results order by (problem is null), n, item;

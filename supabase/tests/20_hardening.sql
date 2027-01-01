@@ -110,6 +110,7 @@ select delete_own_account();
 reset role;
 select pg_temp.ok((select (select count(*) from profiles where id::text like '%a') + (select count(*) from goals) + (select count(*) from reminders) + (select count(*) from nudges)
   + (select count(*) from prayer_sessions where user_id::text like '%a') + (select count(*) from auth.users where id::text like '%a') = 0), 'account deletion erases everything');
+select pg_temp.ok((select created_by::text like '%b' from circles), 'deleting the owner''s account hands the circle over');
 set role anon;
 select pg_temp.blocked($q$select remove_circle_member(gen_random_uuid(), gen_random_uuid())$q$, '%permission denied%', 'signed-out visitors cannot remove members');
 reset role;
