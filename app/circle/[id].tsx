@@ -14,7 +14,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
 import { useCircleDetail } from '@/hooks/use-circle-detail';
-import { sendNudge, regenerateInviteToken, leaveCircle, markOwnerNotified } from '@/services/circle';
+import { sendNudge, regenerateInviteToken, leaveCircle, markOwnerNotified, removeMember } from '@/services/circle';
 import { CircleMember } from '@/types/circle';
 import { buildInviteLink } from '@/utils/invite';
 import { ColorTokens } from '@/constants/colors';
@@ -29,8 +29,8 @@ function getInitials(displayName: string | null): string {
   return displayName.slice(0, 2).toUpperCase();
 }
 
-function MemberRow({ member, isCurrentUser, isCreator, onNudge, nudging, colors }: {
-  member: CircleMember; isCurrentUser: boolean; isCreator: boolean; onNudge: () => void; nudging: boolean; colors: ColorTokens;
+function MemberRow({ member, isCurrentUser, isCreator, onNudge, nudging, onRemove, removing, colors }: {
+  member: CircleMember; isCurrentUser: boolean; isCreator: boolean; onNudge: () => void; nudging: boolean; onRemove?: () => void; removing: boolean; colors: ColorTokens;
 }) {
   const canNudge = !isCurrentUser && !member.prayed_today && !member.nudged_today;
 
@@ -67,6 +67,15 @@ function MemberRow({ member, isCurrentUser, isCreator, onNudge, nudging, colors 
       {member.nudged_today && !isCurrentUser && (
         <Text style={{ fontSize: FontSize.sm, color: colors.textTertiary }}>Nudged</Text>
       )}
+
+      {onRemove && (
+        <TouchableOpacity onPress={onRemove} disabled={removing} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Remove ${member.display_name ?? 'member'}`}>
+          {removing
+            ? <ActivityIndicator size="small" color={colors.error} />
+            : <Text style={{ fontSize: FontSize.sm, color: colors.error }}>Remove</Text>
+          }
+        </TouchableOpacity>
+      )}
     </View>
   );
 }
@@ -78,13 +87,14 @@ export default function CircleDetailScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const userId = session?.user?.id ?? '';
-  const { circle, members, loading, error, refetch } = useCircleDetail(id, userId);
+  const { circle, members, invite, loading, error, refetch } = useCircleDetail(id, userId);
   const [nudgingUserId, setNudgingUserId] = useState<string | null>(null);
+  const [removingUserId, setRemovingUserId] = useState<string | null>(null);
   const [regenerating, setRegenerating] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
   const isCreator = circle?.created_by === userId;
-  const inviteLink = circle ? buildInviteLink(circle.invite_token) : null;
+  const inviteLink = invite ? buildInviteLink(invite.token) : null;
 
   useEffect(() => {
     if (!circle || !userId) return;
@@ -138,6 +148,28 @@ export default function CircleDetailScreen() {
     if (error === 'already_nudged') { Alert.alert('Already nudged', 'You already nudged this person today.'); return; }
     if (error) { Alert.alert('Failed', error); return; }
     refetch();
+  };
+
+  const handleRemove = (member: CircleMember) => {
+    if (!circle) return;
+    const name = member.display_name ?? 'this member';
+    Alert.alert(
+      `Remove ${name}?`,
+      `They will no longer see this circle. Your invite link will be replaced, so they can't use the old one to come back.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Remove', style: 'destructive',
+          onPress: async () => {
+            setRemovingUserId(member.user_id);
+            const { error } = await removeMember({ circleId: circle.id, userId: member.user_id });
+            setRemovingUserId(null);
+            if (error) { Alert.alert('Could not remove', error); return; }
+            refetch();
+          },
+        },
+      ]
+    );
   };
 
   const handleLeave = () => {
@@ -194,7 +226,7 @@ export default function CircleDetailScreen() {
     );
   }
 
-  const inviteExpired = new Date(circle.invite_expires_at) < new Date();
+  const inviteExpired = !invite || new Date(invite.expires_at) < new Date();
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -256,6 +288,8 @@ export default function CircleDetailScreen() {
             isCreator={item.user_id === circle.created_by}
             onNudge={() => handleNudge(item.user_id)}
             nudging={nudgingUserId === item.user_id}
+            onRemove={isCreator && item.user_id !== userId ? () => handleRemove(item) : undefined}
+            removing={removingUserId === item.user_id}
             colors={colors}
           />
         )}

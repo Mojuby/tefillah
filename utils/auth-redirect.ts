@@ -1,12 +1,13 @@
 export type AuthRedirect =
-  | { kind: 'tokens'; accessToken: string; refreshToken: string }
   | { kind: 'code'; code: string }
   | { kind: 'error'; message: string }
   | { kind: 'none' };
 
 /**
  * Parses the URL Supabase redirects to after an email link (password reset).
- * Implicit flow puts tokens in the #fragment; PKCE flow puts ?code= in the query.
+ * The link carries a one-time ?code=. Links that carry login tokens instead are
+ * ignored on purpose: anyone can write such a link, and it would sign the person
+ * into whatever account the tokens belong to.
  * Errors (e.g. expired link) arrive as error_description in either part.
  */
 export function parseAuthRedirect(url: string): AuthRedirect {
@@ -24,10 +25,6 @@ export function parseAuthRedirect(url: string): AuthRedirect {
   if (errorDescription) {
     return { kind: 'error', message: errorDescription.replace(/\+/g, ' ') };
   }
-
-  const accessToken = params.get('access_token');
-  const refreshToken = params.get('refresh_token');
-  if (accessToken && refreshToken) return { kind: 'tokens', accessToken, refreshToken };
 
   const code = params.get('code');
   if (code) return { kind: 'code', code };

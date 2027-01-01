@@ -48,12 +48,16 @@ scripts/test-db.sh  # optional: migration + RLS smoke test (needs local Postgres
 1. **Back up / compare first.** The migration was reconstructed from the app code. If your
    project already has tables, dump the live schema and compare before applying:
    `supabase db dump --schema public > live_schema.sql`.
-2. **Apply the migration**, either with the CLI (`supabase link` then `supabase db push`)
-   or by pasting `supabase/migrations/*.sql` into the SQL editor.
-   It enables `pg_net` (used to send nudge pushes).
+2. **Apply the migrations in date order**, either with the CLI (`supabase link` then
+   `supabase db push`) or by pasting each file in `supabase/migrations/` into the SQL editor.
+   The first enables `pg_net` (used to send nudge pushes). Both can be run again safely, but
+   if you re-run the first one, run `20270101000000_security_hardening.sql` again after it.
+   Then run `supabase/checks/security_check.sql` (read-only): every row should say OK.
+   Apply migrations **before** releasing a build that needs them.
 3. **Auth settings** (Dashboard → Authentication → URL Configuration): add
    `tefillah://reset-password` to *Redirect URLs*. Without it, password-reset emails
-   will not open the app.
+   will not open the app. Under the Email sign-in settings, set the minimum password length
+   to 8 and turn on *Secure password change*.
 4. Keep **email confirmation on**. Profiles are created by the `handle_new_user` trigger
    from sign-up metadata, so they no longer depend on the user having a session.
 
@@ -64,10 +68,13 @@ scripts/test-db.sh  # optional: migration + RLS smoke test (needs local Postgres
 | Users only read/write their own profile, sessions, goals, reminders, push tokens | RLS policies |
 | Circle-mates see only display name + "prayed today" (no sessions) | `get_circle_members()` |
 | Max 5 circles per user, max 10 members per circle, 48h invite expiry | `create_circle()`, `join_circle_with_invite()` |
-| Invite tokens are 122-bit random and only the owner can rotate them | `new_invite_token()`, `regenerate_circle_invite()` |
+| Invite tokens are 122-bit random; only the owner can read, share or replace them | `circle_invites` policy, `regenerate_circle_invite()` |
+| Only the owner can remove a member; the invite link is replaced at the same time | `remove_circle_member()` |
+| Display name changes at most once every 14 days; invalid timezones become UTC | `guard_profile` trigger |
+| 100 sessions a day, 50 reminders, and a size limit per saved row | `guard_*` triggers |
 | Nudge only circle-mates who have not prayed today, once per day | `send_nudge()` + unique constraint |
 | Owner leaving hands the circle to the longest-standing member; empty circles are deleted | `leave_circle()` |
-| In-app account deletion removes the auth user and cascades all data | `delete_own_account()` |
+| In-app account deletion erases the user's rows and the auth user | `delete_own_account()` |
 
 ### Push notifications for nudges
 
@@ -91,6 +98,11 @@ checklist live in the deploy guide. Two things from this codebase that a release
   `EXPO_PUBLIC_INVITE_BASE_URL` with `eas env:create` for the production environment.
   A build without them shows an "App not configured" screen instead of crashing.
 * **Account deletion.** Available in-app at Me → Settings → Delete account, as Google Play requires.
+
+## Logins and password reset
+
+* The session is kept in the phone's encrypted storage (`lib/secure-storage.ts`), and Android backups are off.
+* Password reset uses one-time codes (PKCE): the link only works on the phone that asked for it.
 
 ## Known limitations / follow-ups
 

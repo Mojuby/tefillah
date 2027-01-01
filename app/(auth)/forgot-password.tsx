@@ -47,7 +47,7 @@ export default function ForgotPasswordScreen() {
     return (
       <FormScreen centered>
         <Text style={title}>Check your email</Text>
-        <Text style={subtitle}>We sent a password reset link to {email.trim()}</Text>
+        <Text style={subtitle}>If {email.trim()} has an account, a reset link is on its way. Open it on this phone.</Text>
         <TouchableOpacity style={button} onPress={goToLogin}>
           <Text style={buttonText}>Back to sign in</Text>
         </TouchableOpacity>

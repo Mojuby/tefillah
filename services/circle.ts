@@ -1,9 +1,11 @@
 import { supabase } from '@/lib/supabase';
-import { Circle, CircleInvite, CircleMember, CircleWithMemberCount } from '@/types/circle';
+import { Circle, CircleInvite, CircleInviteToken, CircleMember, CircleWithMemberCount } from '@/types/circle';
 
 // Every write that crosses users (create/join/leave/nudge/regenerate) goes
 // through a SECURITY DEFINER function in supabase/migrations, which enforces
 // the limits atomically. The client checks were racy and bypassable.
+
+const CIRCLE_COLUMNS = 'id, name, created_by, max_members, new_owner_notified, created_at';
 
 export async function createCircle(params: {
   name: string;
@@ -28,7 +30,7 @@ export async function getUserCircles(
 
   const { data: circles, error: circleError } = await supabase
     .from('circles')
-    .select('*')
+    .select(CIRCLE_COLUMNS)
     .in('id', circleIds)
     .order('created_at', { ascending: false });
 
@@ -83,10 +85,13 @@ export async function markOwnerNotified(circleId: string): Promise<void> {
 
 export async function getCircleDetail(params: {
   circleId: string;
-}): Promise<{ data: { circle: Circle; members: CircleMember[] } | null; error: string | null }> {
+}): Promise<{
+  data: { circle: Circle; members: CircleMember[]; invite: CircleInviteToken | null } | null;
+  error: string | null;
+}> {
   const { data: circle, error: circleError } = await supabase
     .from('circles')
-    .select('*')
+    .select(CIRCLE_COLUMNS)
     .eq('id', params.circleId)
     .single();
 
@@ -104,7 +109,23 @@ export async function getCircleDetail(params: {
     circle_id: params.circleId,
   }));
 
-  return { data: { circle: circle as Circle, members }, error: null };
+  // Comes back empty for everyone but the owner.
+  const { data: invite } = await supabase
+    .from('circle_invites')
+    .select('token, expires_at')
+    .eq('circle_id', params.circleId)
+    .maybeSingle();
+
+  return { data: { circle: circle as Circle, members, invite: invite as CircleInviteToken | null }, error: null };
+}
+
+/** Owner only. Also replaces the invite link, so the person can't rejoin with it. */
+export async function removeMember(params: { circleId: string; userId: string }): Promise<{ error: string | null }> {
+  const { error } = await supabase.rpc('remove_circle_member', {
+    p_circle_id: params.circleId,
+    p_user_id: params.userId,
+  });
+  return { error: error?.message ?? null };
 }
 
 export async function sendNudge(params: {

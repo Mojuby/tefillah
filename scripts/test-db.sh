@@ -16,4 +16,6 @@ for f in supabase/migrations/*.sql; do
   sed 's/^create extension if not exists pg_net.*$//' "$f" | $P -d t
 done
 $P -d t -f supabase/tests/10_rls_smoke.sql
+$P -d t -f supabase/tests/20_hardening.sql
+if $P -d t -At -f supabase/checks/security_check.sql | grep -v '^OK'; then echo "security_check.sql reported problems"; exit 1; fi
 echo "DB smoke test finished."

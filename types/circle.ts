@@ -2,11 +2,15 @@ export interface Circle {
   id: string;
   name: string;
   created_by: string;
-  invite_token: string;
-  invite_expires_at: string;
   max_members: number;
   new_owner_notified: boolean;
   created_at: string;
+}
+
+/** The shareable link's token. Only the circle owner can read it. */
+export interface CircleInviteToken {
+  token: string;
+  expires_at: string;
 }
 
 export interface CircleMember {
