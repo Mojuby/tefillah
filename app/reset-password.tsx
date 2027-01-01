@@ -20,7 +20,10 @@ type Stage = 'verifying' | 'ready' | 'invalid' | 'saving';
  */
 export default function ResetPasswordScreen() {
   const router = useRouter();
-  const url = Linking.useURL();
+  // Not useURL(): on Android it only knows the URL the app was launched with, so
+  // a link tapped while the app was already open was missed and this screen spun
+  // forever. useLinkingURL() starts from the most recent link.
+  const url = Linking.useLinkingURL();
   const { updatePassword } = useAuth();
   const { colors } = useTheme();
 
@@ -30,35 +33,35 @@ export default function ResetPasswordScreen() {
   const [confirm, setConfirm] = useState('');
 
   useEffect(() => {
-    if (!url) return;
-    const parsed = parseAuthRedirect(url);
-
-    if (parsed.kind === 'error') {
-      setMessage(parsed.message);
+    let cancelled = false;
+    const fail = (text: string | null) => {
+      if (cancelled) return;
+      setMessage(text);
       setStage('invalid');
-      return;
-    }
-    if (parsed.kind === 'none') {
-      // Opened without tokens: allow it only if a recovery session already exists.
-      supabase.auth.getSession().then(({ data }) => {
-        setStage(data.session ? 'ready' : 'invalid');
-      });
-      return;
-    }
+    };
 
-    const exchange =
-      parsed.kind === 'code'
-        ? supabase.auth.exchangeCodeForSession(parsed.code)
-        : supabase.auth.setSession({ access_token: parsed.accessToken, refresh_token: parsed.refreshToken });
+    const openLink = async () => {
+      const parsed = url ? parseAuthRedirect(url) : ({ kind: 'none' } as const);
 
-    exchange.then(({ error }) => {
-      if (error) {
-        setMessage(error.message);
-        setStage('invalid');
+      if (parsed.kind === 'error') return fail(parsed.message);
+      if (parsed.kind === 'none') {
+        // Opened without tokens: allow it only if a recovery session already exists.
+        const { data } = await supabase.auth.getSession();
+        if (!data.session) return fail(null);
       } else {
-        setStage('ready');
+        const { error } =
+          parsed.kind === 'code'
+            ? await supabase.auth.exchangeCodeForSession(parsed.code)
+            : await supabase.auth.setSession({ access_token: parsed.accessToken, refresh_token: parsed.refreshToken });
+        if (error) return fail(error.message);
       }
-    });
+      if (!cancelled) setStage('ready');
+    };
+
+    openLink().catch(() => fail(null));
+    return () => {
+      cancelled = true;
+    };
   }, [url]);
 
   const handleSave = async () => {
