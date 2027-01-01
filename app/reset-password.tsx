@@ -3,6 +3,7 @@ import { View, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import * as Linking from 'expo-linking';
 import { Text, TextInput } from '@/components/ui/app-text';
 import { useRouter } from 'expo-router';
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
@@ -11,7 +12,7 @@ import { FormScreen } from '@/components/ui/form-screen';
 import { Spacing, Radius, Layout } from '@/constants/spacing';
 import { FontSize, FontWeight } from '@/constants/typography';
 
-type Stage = 'verifying' | 'ready' | 'invalid' | 'saving';
+type Stage = 'verifying' | 'ready' | 'invalid' | 'offline' | 'saving';
 
 /**
  * Target of the password-reset email (tefillah://reset-password#access_token=...).
@@ -28,6 +29,7 @@ export default function ResetPasswordScreen() {
   const { colors } = useTheme();
 
   const [stage, setStage] = useState<Stage>('verifying');
+  const [attempt, setAttempt] = useState(0);
   const [message, setMessage] = useState<string | null>(null);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -53,6 +55,11 @@ export default function ResetPasswordScreen() {
           parsed.kind === 'code'
             ? await supabase.auth.exchangeCodeForSession(parsed.code)
             : await supabase.auth.setSession({ access_token: parsed.accessToken, refresh_token: parsed.refreshToken });
+        if (error && isAuthRetryableFetchError(error)) {
+          // No connection, or it timed out. The link itself may still be good.
+          if (!cancelled) setStage('offline');
+          return;
+        }
         if (error) return fail(error.message);
       }
       if (!cancelled) setStage('ready');
@@ -62,7 +69,7 @@ export default function ResetPasswordScreen() {
     return () => {
       cancelled = true;
     };
-  }, [url]);
+  }, [url, attempt]);
 
   const handleSave = async () => {
     if (password.length < 8) {
@@ -104,20 +111,27 @@ export default function ResetPasswordScreen() {
     );
   }
 
-  if (stage === 'invalid') {
+  if (stage === 'invalid' || stage === 'offline') {
+    const offline = stage === 'offline';
     return (
       <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: Layout.screenPaddingH, backgroundColor: colors.background }}>
         <Text style={{ fontSize: FontSize.xxl, fontWeight: FontWeight.bold, color: colors.text, marginBottom: Spacing.sm }}>
-          Link expired
+          {offline ? "Couldn't connect" : 'Link expired'}
         </Text>
         <Text style={{ fontSize: FontSize.md, color: colors.textSecondary, marginBottom: Spacing.xxl, lineHeight: 22 }}>
-          {message ?? 'This password reset link is invalid or has expired.'} Please request a new one.
+          {offline
+            ? 'We could not open your reset link. Check your internet connection and try again.'
+            : `${message ?? 'This password reset link is invalid or has expired.'} Please request a new one.`}
         </Text>
         <TouchableOpacity
           style={{ backgroundColor: colors.primary, paddingVertical: 16, borderRadius: Radius.md, alignItems: 'center' }}
-          onPress={() => router.replace('/(auth)/forgot-password')}
+          onPress={() => {
+            if (!offline) return router.replace('/(auth)/forgot-password');
+            setStage('verifying');
+            setAttempt((n) => n + 1);
+          }}
         >
-          <Text style={{ color: colors.textOnPrimary, fontSize: FontSize.md, fontWeight: FontWeight.semibold }}>Send a new link</Text>
+          <Text style={{ color: colors.textOnPrimary, fontSize: FontSize.md, fontWeight: FontWeight.semibold }}>{offline ? 'Try again' : 'Send a new link'}</Text>
         </TouchableOpacity>
       </View>
     );

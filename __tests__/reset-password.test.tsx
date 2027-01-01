@@ -1,4 +1,5 @@
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import { AuthRetryableFetchError } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
 import ResetPasswordScreen from '@/app/reset-password';
 import { supabase } from '@/lib/supabase';
@@ -49,6 +50,13 @@ describe('reset password screen', () => {
 
   it('offers a new link instead of spinning when there is no link', async () => {
     expect(await open(null)).toContain('Send a new link');
+  });
+
+  it('offers a retry, not a new link, when the connection fails', async () => {
+    auth.setSession.mockResolvedValue({ error: new AuthRetryableFetchError('Aborted', 0) });
+    const text = await open(LINK);
+    expect(text).toContain('Try again');
+    expect(text).not.toContain('Link expired');
   });
 
   it('offers a new link when opening the link throws', async () => {

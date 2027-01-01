@@ -1,5 +1,6 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { withAuthTimeout } from '@/utils/fetch-timeout';
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
@@ -20,5 +21,6 @@ export const supabase: SupabaseClient = isSupabaseConfigured
         autoRefreshToken: true,
         detectSessionInUrl: false,
       },
+      global: { fetch: withAuthTimeout((input, init) => fetch(input, init)) },
     })
   : (null as unknown as SupabaseClient);
